@@ -667,13 +667,77 @@
   transform: none;
 }
 
-@media (max-width: 560px) {
-  .age-levels button {
-    width: 100%;
-  }
+/* ===============================================================
+   🌍 TRY-IT FEATURE (Concrete 2-choice tap check)
+   =============================================================== */
 
-  .micro-lesson-card {
-    width: 100%;
-    padding: 18px;
-  }
+.try-it-question {
+  margin: 0 0 12px;
+  text-align: center;
+  color: #083b63;
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.try-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.try-choice {
+  min-height: 58px;
+  padding: 12px 10px;
+  border: 2px solid #b9dff7;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #083b63;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.try-choice:hover {
+  transform: translateY(-2px);
+  border-color: #0984e3;
+}
+
+.try-choice.correct {
+  border-color: #43a047;
+  background: #edf8ed;
+  color: #247a29;
+}
+
+.try-choice.wrong {
+  border-color: #ef5350;
+  background: #fff0f0;
+  color: #b83232;
+}
+
+.try-success,
+.try-again {
+  display: block;
+  margin: 12px auto;
+  padding: 12px 18px;
+  border-radius: 14px;
+  text-align: center;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.try-success {
+  background: #43a047;
+  color: white;
+}
+
+.try-again {
+  background: #ef5350;
+  color: white;
+}
+
+.try-success:hover,
+.try-again:hover {
+  transform: scale(1.05);
 }

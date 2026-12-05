@@ -47,6 +47,87 @@ const CONTINENT_ORDER = [
   "antarctica",
 ];
 
+const TOPIC_TRY_CHECKS = {
+  chemistry: {
+    prompt: "Which one is a liquid?",
+    options: [
+      { label: "💧 Water", correct: true },
+      { label: "🪨 Rock", correct: false },
+    ],
+  },
+  biology: {
+    prompt: "Which one is a living thing?",
+    options: [
+      { label: "🌱 Plant", correct: true },
+      { label: "🪨 Stone", correct: false },
+    ],
+  },
+  science: {
+    prompt: "Which one needs sunlight to grow?",
+    options: [
+      { label: "🌻 Plant", correct: true },
+      { label: "🚗 Toy car", correct: false },
+    ],
+  },
+  math: {
+    prompt: "Which number is even?",
+    options: [
+      { label: "🔢 8", correct: true },
+      { label: "🔢 5", correct: false },
+    ],
+  },
+  english: {
+    prompt: "Which word is a verb?",
+    options: [
+      { label: "🏃 Run", correct: true },
+      { label: "🪑 Chair", correct: false },
+    ],
+  },
+  geography: {
+    prompt: "Which one is the biggest ocean?",
+    options: [
+      { label: "🌊 Pacific Ocean", correct: true },
+      { label: "🏞️ Lake", correct: false },
+    ],
+  },
+  health: {
+    prompt: "Which choice helps keep you healthy?",
+    options: [
+      { label: "🍎 Fruit", correct: true },
+      { label: "🍬 Too much candy", correct: false },
+    ],
+  },
+  history: {
+    prompt: "Which object belongs to the past?",
+    options: [
+      { label: "📜 Ancient scroll", correct: true },
+      { label: "📱 Modern phone", correct: false },
+    ],
+  },
+  computer: {
+    prompt: "Which device can show a picture?",
+    options: [
+      { label: "🖥️ Computer", correct: true },
+      { label: "🎲 Dice", correct: false },
+    ],
+  },
+  coding: {
+    prompt: "Which instruction makes a robot move?",
+    options: [
+      { label: "➡️ Move forward", correct: true },
+      { label: "🪨 Be a rock", correct: false },
+    ],
+  },
+};
+
+const getTopicTryCheck = (topic) => TOPIC_TRY_CHECKS[topic] || {
+  prompt: "Which choice is an example from this lesson?",
+  options: [
+    { label: "⭐ Correct example", correct: true },
+    { label: "❌ Unrelated choice", correct: false },
+  ],
+};
+
 export default function QuizPage() {
   const { continent } = useParams();
   const navigate = useNavigate();
@@ -126,6 +207,8 @@ export default function QuizPage() {
   const [lessonSteps, setLessonSteps] = useState([]);
   const [lessonIndex, setLessonIndex] = useState(0);
   const [tryCompleted, setTryCompleted] = useState(false);
+  const [tryChoice, setTryChoice] = useState("");
+  const [tryFeedback, setTryFeedback] = useState("");
 
   const [mascotMessage, setMascotMessage] = useState(
     "Hi! I'm RoboTutor — ready to help!"
@@ -669,6 +752,8 @@ export default function QuizPage() {
   const startLessonMode = async () => {
     setLessonMode(true);
     setTryCompleted(false);
+    setTryChoice("");
+    setTryFeedback("");
 
     const topicName = (continent || finalKey || "learning").replace(/[-_]/g, " ");
 
@@ -691,15 +776,20 @@ export default function QuizPage() {
         : [];
 
       if (returnedSteps.length >= 3) {
-        setLessonSteps(returnedSteps.slice(0, 3));
+        const tryCheck = getTopicTryCheck(finalKey);
+        setLessonSteps([
+          returnedSteps[0],
+          returnedSteps[1],
+          tryCheck.prompt,
+        ]);
       } else {
-        throw new Error("Incomplete lesson");
+        setLessonSteps(returnedSteps.slice(0, 3));
       }
     } catch {
       setLessonSteps([
         `Meet ${topicName}: a new idea that you can explore in 3 small steps.`,
         `Look for an example of ${topicName} in a picture, story, or object near you.`,
-        `Try it: say one fact, answer one question, or show one example of ${topicName}.`,
+        tryCheck.prompt,
       ]);
     }
 
@@ -963,6 +1053,7 @@ export default function QuizPage() {
       { number: "3", eyebrow: "Try It", icon: "✋", title: "Your turn" },
     ];
     const card = cardDefinitions[lessonIndex];
+    const tryCheck = getTopicTryCheck(finalKey);
 
     return (
       <div className="quiz-page lesson-micro-page">
@@ -982,17 +1073,32 @@ export default function QuizPage() {
 
           {lessonIndex === 2 && (
             <div className="try-it-panel">
-              <button
-                className={`try-it-button ${tryCompleted ? "completed" : ""}`}
-                onClick={() => {
-                  setTryCompleted(true);
-                  setMascotMessage("Great thinking! You tried the activity.");
-                }}
-              >
-                {tryCompleted ? "✓ Try It completed!" : "🎯 Tap to Try It"}
-              </button>
-              {tryCompleted && (
-                <p className="try-success">RoboTutor says: Amazing effort—you did it!</p>
+              <p className="try-it-question">{tryCheck.prompt}</p>
+              <div className="try-choice-grid">
+                {tryCheck.options.map((option) => (
+                  <button
+                    key={option.label}
+                    className={`try-choice ${tryChoice === option.label ? (option.correct ? "correct" : "wrong") : ""}`}
+                    onClick={() => {
+                      setTryChoice(option.label);
+                      if (option.correct) {
+                        setTryCompleted(true);
+                        setTryFeedback("RoboTutor says: Brilliant! That's correct!");
+                        setMascotMessage("Brilliant! That's correct!");
+                        speak("Brilliant! That's correct!");
+                      } else {
+                        setTryCompleted(false);
+                        setTryFeedback("Almost! Tap the other choice.");
+                        setMascotMessage("Almost! Give the other choice a try.");
+                      }
+                    }}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              {tryFeedback && (
+                <p className={tryCompleted ? "try-success" : "try-again"}>{tryFeedback}</p>
               )}
             </div>
           )}
@@ -1016,6 +1122,8 @@ export default function QuizPage() {
             className="ai-btn"
             onClick={() => {
               setTryCompleted(false);
+              setTryChoice("");
+              setTryFeedback("");
               setLessonIndex((i) => i + 1);
             }}
           >
