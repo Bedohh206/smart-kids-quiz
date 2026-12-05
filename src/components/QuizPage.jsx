@@ -125,6 +125,7 @@ export default function QuizPage() {
   const [playgroundMode, setPlaygroundMode] = useState(false);
   const [lessonSteps, setLessonSteps] = useState([]);
   const [lessonIndex, setLessonIndex] = useState(0);
+  const [tryCompleted, setTryCompleted] = useState(false);
 
   const [mascotMessage, setMascotMessage] = useState(
     "Hi! I'm RoboTutor — ready to help!"
@@ -667,19 +668,41 @@ export default function QuizPage() {
   --------------------------------------------------------- */
   const startLessonMode = async () => {
     setLessonMode(true);
+    setTryCompleted(false);
 
-    const res = await fetch("http://localhost:5000/api/lesson", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        topic: finalKey,
-        age: ageGroup,
-        language,
-      }),
-    });
+    const topicName = (continent || finalKey || "learning").replace(/[-_]/g, " ");
 
-    const data = await res.json();
-    setLessonSteps(data.steps || []);
+    try {
+      const res = await fetch("/api/lesson", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topic: topicName,
+          age: ageGroup,
+          language,
+        }),
+      });
+
+      if (!res.ok) throw new Error("Lesson request failed");
+
+      const data = await res.json();
+      const returnedSteps = Array.isArray(data.steps)
+        ? data.steps.filter((step) => typeof step === "string" && step.trim())
+        : [];
+
+      if (returnedSteps.length >= 3) {
+        setLessonSteps(returnedSteps.slice(0, 3));
+      } else {
+        throw new Error("Incomplete lesson");
+      }
+    } catch {
+      setLessonSteps([
+        `Meet ${topicName}: a new idea that you can explore in 3 small steps.`,
+        `Look for an example of ${topicName} in a picture, story, or object near you.`,
+        `Try it: say one fact, answer one question, or show one example of ${topicName}.`,
+      ]);
+    }
+
     setLessonIndex(0);
   };
 
@@ -745,10 +768,19 @@ export default function QuizPage() {
           </p>
         </div>
         <h2>Select Difficulty Level</h2>
-        <div className="levels">
-          <button onClick={() => setAgeGroup("5-7")}>Level 1</button>
-          <button onClick={() => setAgeGroup("8-10")}>Level 2</button>
-          <button onClick={() => setAgeGroup("11-14")}>Level 3</button>
+        <div className="levels age-levels">
+          <button onClick={() => setAgeGroup("4-6")}>
+            <strong>Level 1</strong>
+            <span>Ages 4–6</span>
+          </button>
+          <button onClick={() => setAgeGroup("7-9")}>
+            <strong>Level 2</strong>
+            <span>Ages 7–9</span>
+          </button>
+          <button onClick={() => setAgeGroup("10-12")}>
+            <strong>Level 3</strong>
+            <span>Ages 10–12</span>
+          </button>
         </div>
 
         <button className="back-btn" onClick={goHome}>
@@ -925,32 +957,83 @@ export default function QuizPage() {
   --------------------------------------------------------- */
   if (lessonMode) {
     const step = lessonSteps[lessonIndex] || "Loading lesson...";
+    const cardDefinitions = [
+      { number: "1", eyebrow: "Learn", icon: "💡", title: "Meet the idea" },
+      { number: "2", eyebrow: "Example", icon: "🔍", title: "See it in action" },
+      { number: "3", eyebrow: "Try It", icon: "✋", title: "Your turn" },
+    ];
+    const card = cardDefinitions[lessonIndex];
 
     return (
-      <div className="quiz-page">
-        <h2>📘 Lesson Mode</h2>
+      <div className="quiz-page lesson-micro-page">
+        <h2>🤖 RoboTutor Micro-Lesson</h2>
+        <p className="lesson-level-tag">{ageGroup} years • Ages Level {ageGroup === "4-6" ? "1" : ageGroup === "7-9" ? "2" : "3"}</p>
 
-        <p className="lesson-step">{step}</p>
+        <div className="micro-lesson-card" key={lessonIndex}>
+          <div className="micro-card-header">
+            <span className="micro-card-number">{card.number}</span>
+            <div>
+              <span className="micro-card-eyebrow">{card.eyebrow}</span>
+              <h3>{card.icon} {card.title}</h3>
+            </div>
+          </div>
 
-        <button className="voice-btn" onClick={() => speak(step)}>
-          🔊 Read Lesson
-        </button>
+          <p className="lesson-step">{step}</p>
 
-        {lessonIndex < lessonSteps.length - 1 ? (
+          {lessonIndex === 2 && (
+            <div className="try-it-panel">
+              <button
+                className={`try-it-button ${tryCompleted ? "completed" : ""}`}
+                onClick={() => {
+                  setTryCompleted(true);
+                  setMascotMessage("Great thinking! You tried the activity.");
+                }}
+              >
+                {tryCompleted ? "✓ Try It completed!" : "🎯 Tap to Try It"}
+              </button>
+              {tryCompleted && (
+                <p className="try-success">RoboTutor says: Amazing effort—you did it!</p>
+              )}
+            </div>
+          )}
+
+          <button className="voice-btn" onClick={() => speak(`${card.title}. ${step}`)}>
+            🔊 Read Aloud
+          </button>
+        </div>
+
+        <div className="lesson-progress" aria-label="Lesson progress">
+          {cardDefinitions.map((item, index) => (
+            <span
+              key={item.number}
+              className={index === lessonIndex ? "active" : index < lessonIndex ? "done" : ""}
+            />
+          ))}
+        </div>
+
+        {lessonIndex < 2 ? (
           <button
             className="ai-btn"
-            onClick={() => setLessonIndex((i) => i + 1)}
+            onClick={() => {
+              setTryCompleted(false);
+              setLessonIndex((i) => i + 1);
+            }}
           >
-            Next →
+            Next Card →
           </button>
         ) : (
-          <button className="ai-btn" onClick={() => setLessonMode(false)}>
+          <button
+            className="ai-btn"
+            onClick={() => setLessonMode(false)}
+            disabled={!tryCompleted}
+            title={!tryCompleted ? "Complete the Try It activity first" : "Start the quiz"}
+          >
             Start Quiz →
           </button>
         )}
 
-        <button className="back-btn" onClick={goHome}>
-          Exit
+        <button className="back-btn" onClick={() => setLessonMode(false)}>
+          Exit Lesson
         </button>
 
         <div className="mascot">
