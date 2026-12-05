@@ -1,14 +1,19 @@
 import React from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import WorldMap from "./components/WorldMap";
 import QuizPage from "./components/QuizPage";
+import LegalPage from "./components/LegalPage";
 
 function App() {
+  const basename = "/smart-kids-quiz";  // 🔥 FORCE CORRECT BASE PATH
+
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <Routes>
         <Route path="/" element={<WorldMap />} />
         <Route path="/quiz/:continent" element={<QuizPage />} />
+        <Route path="/privacy-policy" element={<LegalPage type="privacy" />} />
+        <Route path="/terms-of-service" element={<LegalPage type="terms" />} />
         <Route
           path="*"
           element={
@@ -19,6 +24,14 @@ function App() {
           }
         />
       </Routes>
+
+      <footer className="app-footer" aria-label="Legal links">
+        <span>© 2026 Smart Kids Quiz</span>
+        <span className="app-footer-separator" aria-hidden="true">•</span>
+        <Link to="/privacy-policy">Privacy Policy</Link>
+        <span className="app-footer-separator" aria-hidden="true">•</span>
+        <Link to="/terms-of-service">Terms of Service</Link>
+      </footer>
     </BrowserRouter>
   );
 }
