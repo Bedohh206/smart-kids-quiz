@@ -5,92 +5,92 @@ export const continentVideos = {
   // Continents
   africa: [
     {
-      title: "All About Africa for Kids",
-      embedUrl: "https://www.youtube.com/embed/tsl4n0yfeAE",
-      description: "Learn about Africa's geography, countries, and amazing features"
+      title: "Facts About Africa for Kids",
+      embedUrl: "https://www.youtube.com/embed/KcNVNsvyFfA",
+      description: "Explore African countries, animals, geography, and amazing continent facts"
     },
     {
-      title: "African Wildlife Safari",
-      embedUrl: "https://www.youtube.com/embed/ub82Xb1C8os",
-      description: "Discover the amazing wildlife of Africa"
+      title: "Serengeti Animals for Kids",
+      embedUrl: "https://www.youtube.com/embed/NQOD8oBfZjs",
+      description: "Discover African wildlife in the Serengeti with BBC Earth Kids"
     }
   ],
   
   northamerica: [
     {
-      title: "North America for Kids",
-      embedUrl: "https://www.youtube.com/embed/O8vHq2Y2u8g",
-      description: "Explore North American countries, landmarks, and geography"
+      title: "All About North America for Kids",
+      embedUrl: "https://www.youtube.com/embed/XxK_hxZz9YQ",
+      description: "Learn about North American countries, regions, geography, and cultures"
     },
     {
-      title: "USA Geography for Kids",
-      embedUrl: "https://www.youtube.com/embed/4Tq1Gqx-2k8",
-      description: "Learn about the United States"
+      title: "North America with Nat Geo Kids",
+      embedUrl: "https://www.youtube.com/embed/AOUK3Oit86o",
+      description: "Explore North American landmarks, people, and natural features"
     }
   ],
   
   southamerica: [
     {
-      title: "South America for Kids",
-      embedUrl: "https://www.youtube.com/embed/K8LVQDhwptM",
-      description: "Discover South American countries and natural wonders"
+      title: "All About South America for Kids",
+      embedUrl: "https://www.youtube.com/embed/Z4iwEMbal24",
+      description: "Discover South American countries, landscapes, cultures, and amazing facts"
     },
     {
-      title: "Amazon Rainforest",
-      embedUrl: "https://www.youtube.com/embed/RBQ-IoHfimQ",
-      description: "Explore the world's largest rainforest"
+      title: "South America with Nat Geo Kids",
+      embedUrl: "https://www.youtube.com/embed/R35URiT_fm8",
+      description: "Take a kid-friendly journey across South America's wildlife and regions"
     }
   ],
   
   europe: [
     {
-      title: "Europe for Kids",
-      embedUrl: "https://www.youtube.com/embed/qs7RNkYJ-pI",
-      description: "Learn about European countries, cultures, and landmarks"
+      title: "Europe with Nat Geo Kids",
+      embedUrl: "https://www.youtube.com/embed/RNx0akt3_XI",
+      description: "Learn about European countries, cultures, and landscapes"
     },
     {
-      title: "Famous European Landmarks",
-      embedUrl: "https://www.youtube.com/embed/gp_qJ-5fzMU",
-      description: "Tour Europe's iconic landmarks"
+      title: "European Geography Made Easy",
+      embedUrl: "https://www.youtube.com/embed/cJt5Yi48oQ0",
+      description: "Build map skills while exploring Europe's geography and landmarks"
     }
   ],
   
   asia: [
     {
-      title: "Asia for Kids",
-      embedUrl: "https://www.youtube.com/embed/Ew4mIQsasnU",
-      description: "Explore the largest continent and its diverse countries"
+      title: "Asia with Nat Geo Kids",
+      embedUrl: "https://www.youtube.com/embed/nsOtOye-DJM",
+      description: "Explore Asia's countries, cultures, animals, and natural features"
     },
     {
-      title: "Asian Culture and Traditions",
-      embedUrl: "https://www.youtube.com/embed/z4HRlrJ2tcY",
-      description: "Learn about Asian cultures"
+      title: "Asian Countries for Kids",
+      embedUrl: "https://www.youtube.com/embed/uR9vGfIZFf0",
+      description: "Practice map skills and learn the names of countries across Asia"
     }
   ],
   
   australia: [
     {
-      title: "Australia for Kids",
-      embedUrl: "https://www.youtube.com/embed/Ad0JJPNe0Sg",
-      description: "Discover Australia and the Pacific region"
+      title: "All About Australia for Kids",
+      embedUrl: "https://www.youtube.com/embed/zmon5Tv6bYU",
+      description: "Discover Australia's continent, country, geography, and famous places"
     },
     {
-      title: "Australian Animals",
-      embedUrl: "https://www.youtube.com/embed/0Ea1YFaSU8I",
-      description: "Meet unique Australian wildlife"
+      title: "Australian Animals for Kids",
+      embedUrl: "https://www.youtube.com/embed/TkCq54_ho-A",
+      description: "Meet kangaroos, koalas, and other unusual Australian wildlife"
     }
   ],
   
   antarctica: [
     {
-      title: "Antarctica for Kids",
-      embedUrl: "https://www.youtube.com/embed/WPYtKgrsN-Q",
-      description: "Journey to the coldest and most remote continent"
+      title: "Antarctica with Nat Geo Kids",
+      embedUrl: "https://www.youtube.com/embed/X3uT89xoKuc",
+      description: "Journey across the coldest continent and learn about polar exploration"
     },
     {
-      title: "Antarctic Animals",
-      embedUrl: "https://www.youtube.com/embed/u16sJijVQCc",
-      description: "Learn about animals that survive in Antarctica"
+      title: "What Animals Live in Antarctica?",
+      embedUrl: "https://www.youtube.com/embed/SFX5IEZAUco",
+      description: "Learn how penguins, seals, whales, and other animals survive in Antarctica"
     }
   ],
 
