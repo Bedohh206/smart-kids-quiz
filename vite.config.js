@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.png', 'robots.txt'],
+      includeAssets: ['robots.txt'],
       manifest: {
         name: 'Smart Kids Quiz',
         short_name: 'Kids Quiz',
