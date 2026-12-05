@@ -5,10 +5,8 @@ import QuizPage from "./components/QuizPage";
 import LegalPage from "./components/LegalPage";
 
 function App() {
-  const basename = "/smart-kids-quiz";  // 🔥 FORCE CORRECT BASE PATH
-
   return (
-    <BrowserRouter basename={basename}>
+    <BrowserRouter>
       <Routes>
         <Route path="/" element={<WorldMap />} />
         <Route path="/quiz/:continent" element={<QuizPage />} />
