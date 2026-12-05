@@ -1,114 +1,147 @@
-// server.js
 import express from "express";
 import cors from "cors";
-import bodyParser from "body-parser";
 import dotenv from "dotenv";
-import path from "path";
-import fs from "fs";
-import { fileURLToPath } from "url";
-
-import { runAI } from "../src/api/chatgptService.js";
+import fetch from "node-fetch";
 
 dotenv.config();
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
 const app = express();
-const PORT = process.env.PORT || 5000;
-
 app.use(cors());
-app.use(bodyParser.json());
+app.use(express.json());
 
-/* ===============================
-   HEALTH CHECK
-   (moved to /api/health so static root can be served)
-================================ */
-app.get("/api/health", (req, res) => {
-  res.send("Smart Kids Quiz API is running 🚀");
-});
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
-/* ===============================
-   AI LESSON ROUTE
-================================ */
+/* ----------------------------------------
+   HELPER: OpenAI Call
+---------------------------------------- */
+async function callOpenAI(prompt) {
+  try {
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${OPENAI_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        messages: [{ role: "user", content: prompt }],
+        temperature: 0.4
+      })
+    });
+
+    const data = await res.json();
+    return data?.choices?.[0]?.message?.content || null;
+  } catch (err) {
+    console.error("OpenAI error:", err);
+    return null;
+  }
+}
+
+/* ----------------------------------------
+   1️⃣ LESSON MODE
+---------------------------------------- */
 app.post("/api/lesson", async (req, res) => {
-  const { topic, age, language = "English", mode = "auto" } = req.body;
+  const { topic, age, language = "English" } = req.body;
 
   const prompt = `
-You are an AI teacher for kids.
-
-Create EXACTLY 4 short lesson steps.
+Create a kid-friendly lesson.
 
 Topic: ${topic}
 Age: ${age}
 Language: ${language}
 
-FORMAT RULES (VERY IMPORTANT):
-- Return ONLY plain text
-- Separate each step with: ||
-- Example:
-Step 1 || Step 2 || Step 3 || Step 4
-- NO markdown
-- NO JSON
-- NO explanations
+Rules:
+- EXACTLY 5 short steps
+- Each step 1 sentence
+- Return ONLY JSON array of strings
 `;
 
-  // Helper: generate a simple static 4-step lesson (fallback)
-  const staticSteps = (topic, age, language) => {
-    const t = topic ? topic.replace(/[-_]/g, " ") : "this topic";
-    return [
-      `Learn what ${t} is.`,
-      `See one example of ${t}.`,
-      `Try a short activity about ${t}.`,
-      `Review what you learned about ${t}.`,
-    ];
-  };
+  const text = await callOpenAI(prompt);
 
-  // If explicit static mode requested, return deterministic static steps
-  if (mode === "static") {
-    return res.json({ steps: staticSteps(topic, age, language) });
+  try {
+    res.json({ steps: JSON.parse(text) });
+  } catch {
+    res.json({ steps: ["Lesson unavailable right now."] });
   }
-
-  const text = await runAI(prompt);
-
-  if (!text) {
-    // If auto mode, fallback to static steps; if strict ai mode, return an error message
-    if (mode === "auto") {
-      return res.json({ steps: staticSteps(topic, age, language) });
-    }
-
-    return res.json({ steps: ["Lesson unavailable right now."] });
-  }
-
-  // ✅ SAFE parsing — NEVER fails
-  const steps = text
-    .split("||")
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  console.log("🧠 Parsed lesson steps:", steps);
-
-  res.json({ steps });
 });
 
+/* ----------------------------------------
+   2️⃣ AI QUESTION GENERATOR
+---------------------------------------- */
+app.post("/api/generate-question", async (req, res) => {
+  const { subject, level, age } = req.body;
 
-// Serve built frontend (if present) — placed after API routes so /api/* still works
-const buildPath = path.resolve(__dirname, '..', 'build');
-if (fs.existsSync(buildPath)) {
-  app.use(express.static(buildPath));
-  // Serve index.html for non-API GET requests (avoid registering wildcard route)
-  app.use((req, res, next) => {
-    if (req.method === 'GET' && !req.path.startsWith('/api/')) {
-      return res.sendFile(path.join(buildPath, 'index.html'));
-    }
-    next();
-  });
+  const prompt = `
+Generate 5 multiple-choice questions.
+
+Subject: ${subject}
+Level: ${level}
+Age: ${age}
+
+Return ONLY JSON array.
+Each item:
+{
+  "q": "",
+  "a": "",
+  "options": ["A","B","C","D"]
 }
+`;
 
+  const text = await callOpenAI(prompt);
 
-/* ===============================
-   START SERVER
-================================ */
-app.listen(PORT, () => {
-  console.log(`✅ Server running on http://localhost:${PORT}`);
+  try {
+    res.json({ questions: JSON.parse(text) });
+  } catch {
+    res.json({ questions: [] });
+  }
 });
+
+/* ----------------------------------------
+   3️⃣ EXPLAIN ANSWER
+---------------------------------------- */
+app.post("/api/explain", async (req, res) => {
+  const { question, answer, language } = req.body;
+
+  const prompt = `
+Explain to a child.
+
+Question: ${question}
+Answer: ${answer}
+Language: ${language}
+
+2–3 sentences.
+`;
+
+  const explanation = await callOpenAI(prompt);
+  res.json({ explanation });
+});
+
+/* ----------------------------------------
+   4️⃣ TRANSLATE
+---------------------------------------- */
+app.post("/api/translate", async (req, res) => {
+  const { text, targetLang } = req.body;
+
+  const prompt = `
+Translate this JSON to ${targetLang}.
+Keep keys same.
+Return ONLY JSON.
+
+${text}
+`;
+
+  const translated = await callOpenAI(prompt);
+  res.json({ translated });
+});
+
+/* ----------------------------------------
+   HEALTH CHECK
+---------------------------------------- */
+app.get("/", (_, res) => {
+  res.send("Smart Kids Quiz AI server running 🚀");
+});
+
+const PORT = 5000;
+app.listen(PORT, () =>
+  console.log(`🚀 Server running at http://localhost:${PORT}`)
+);

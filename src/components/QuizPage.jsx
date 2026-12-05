@@ -34,16 +34,7 @@ import {
 } from "../data/index.js";
 
 // Mascot
-import mascotImg from "../assets/smartquiz/smartquiz.png";
-import Spinner from "./Spinner";
-import Achievements from "./Achievements";
-import WordScramble from "./WordScramble";
-
-// New Interactive Features
-import ResourcesPanel from "./ResourcesPanel";
-import DragDropMatch from "./DragDropMatch";
-import SimulationLab from "./SimulationLab";
-import { educationalResources } from "../data/educationalResources";
+import mascotImg from "../assets/mascot-hero.png";
 
 // 🌍 Order used for adventure unlocking
 const CONTINENT_ORDER = [
@@ -134,10 +125,6 @@ export default function QuizPage() {
   const [playgroundMode, setPlaygroundMode] = useState(false);
   const [lessonSteps, setLessonSteps] = useState([]);
   const [lessonIndex, setLessonIndex] = useState(0);
-  const [lessonApiMode, setLessonApiMode] = useState("auto");
-
-  const [loadingQuestions, setLoadingQuestions] = useState(false);
-  const [preparingLesson, setPreparingLesson] = useState(false);
 
   const [mascotMessage, setMascotMessage] = useState(
     "Hi! I'm RoboTutor — ready to help!"
@@ -678,103 +665,22 @@ export default function QuizPage() {
   /* ---------------------------------------------------------
      AI – LESSON MODE
   --------------------------------------------------------- */
-  const startLessonMode = async (mode = "auto") => {
-    // Defer entering lesson view until both lesson steps and questions are prepared.
-    setPreparingLesson(true);
+  const startLessonMode = async () => {
+    setLessonMode(true);
 
-    try {
-      // Fetch lesson steps first (AI or static per mode)
-      const lessonResp = await fetch("/api/lesson", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          topic: finalKey,
-          age: ageGroup,
-          language,
-          mode,
-        }),
-      });
+    const res = await fetch("http://localhost:5000/api/lesson", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        topic: finalKey,
+        age: ageGroup,
+        language,
+      }),
+    });
 
-      const lessonData = await lessonResp.json();
-      setLessonSteps(lessonData.steps || []);
-      setLessonIndex(0);
-
-      // Prepare questions depending on mode
-      if (mode === "static") {
-        // Use built-in question bank for static mode
-        // For dual-mode subjects, use the prefixed level key
-        let levelKey = selectedLevel;
-        if (dualModeSubjects.includes(finalKey) && subjectMode) {
-          levelKey = `${subjectMode}_${selectedLevel}`;
-        }
-        const base = selectedSet && selectedSet[levelKey];
-        const filtered = Array.isArray(base)
-          ? base.filter((q) => !q.age || q.age === ageGroup)
-          : [];
-        const cleanPrefix = (s) =>
-          String(s)
-            .replace(/^[A-Za-z\s-]*(?:Easy|Medium|Hard)?\s*#\d+:\s*/i, "")
-            .trim()
-            .toLowerCase();
-        const shuffleArr = (arr) => [...arr].sort(() => Math.random() - 0.5);
-        const transform = (arr) => {
-          const seen = new Set();
-          const unique = [];
-          const sessionSeen = avoidRepeats ? loadSeenSet(finalKey, selectedLevel, ageGroup) : new Set();
-          for (const item of arr) {
-            const key = cleanPrefix(item.q);
-            if (!seen.has(key) && (!avoidRepeats || !sessionSeen.has(key))) {
-              seen.add(key);
-              const opts = Array.isArray(item.options) ? [...item.options] : [];
-              if (!opts.includes(item.a)) opts.unshift(item.a);
-              const uniqOpts = Array.from(new Set(opts));
-              const shuffledOpts = shuffleArr(uniqOpts);
-              unique.push({ ...item, options: shuffledOpts });
-            }
-          }
-          if (unique.length < 10 && avoidRepeats) {
-            for (const item of arr) {
-              const key = cleanPrefix(item.q);
-              if (!seen.has(key)) {
-                seen.add(key);
-                const opts = Array.isArray(item.options) ? [...item.options] : [];
-                if (!opts.includes(item.a)) opts.unshift(item.a);
-                const uniqOpts = Array.from(new Set(opts));
-                const shuffledOpts = shuffleArr(uniqOpts);
-                unique.push({ ...item, options: shuffledOpts });
-              }
-              if (unique.length >= 10) break;
-            }
-          }
-          return shuffleArr(unique);
-        };
-        setQuestions(transform(filtered));
-        setCurrent(0);
-        setSelected("");
-        setShowResult(false);
-        setShowConfetti(false);
-        setScore(0);
-      } else {
-        // AI or auto: request AI-generated questions
-        try {
-          setLoadingQuestions(true);
-          await fetchAIQuestions();
-        } catch (err) {
-          console.warn("AI questions fetch failed:", err);
-        } finally {
-          setLoadingQuestions(false);
-        }
-      }
-
-      // All prepared — enter lesson mode
-      setLessonMode(true);
-    } catch (err) {
-      console.error("Failed to prepare lesson:", err);
-      // fallback: enter lesson mode with whatever we have
-      setLessonMode(true);
-    } finally {
-      setPreparingLesson(false);
-    }
+    const data = await res.json();
+    setLessonSteps(data.steps || []);
+    setLessonIndex(0);
   };
 
   /* ---------------------------------------------------------
@@ -978,66 +884,8 @@ export default function QuizPage() {
               })}
         </div>
 
-        <div style={{ marginTop: 12 }}>
-          <label style={{ marginRight: 8 }}>Lesson Source:</label>
-          <select
-            value={lessonApiMode}
-            onChange={(e) => setLessonApiMode(e.target.value)}
-          >
-            <option value="auto">Auto (AI → fallback)</option>
-            <option value="ai">AI only</option>
-            <option value="static">Static only</option>
-          </select>
-        </div>
-
-        <div style={{ marginTop: 12 }}>
-          <label style={{ marginRight: 8 }}>
-            <input
-              type="checkbox"
-              checked={avoidRepeats}
-              onChange={(e) => {
-                const v = e.target.checked;
-                setAvoidRepeats(v);
-                try { localStorage.setItem('avoidRepeats', JSON.stringify(v)); } catch {}
-              }}
-            />{" "}
-            Avoid repeats across sessions
-          </label>
-          <button
-            style={{ marginLeft: 12 }}
-            onClick={() => {
-              try {
-                // Clear only for current subject
-                const keys = Object.keys(localStorage);
-                const prefix = `seenQuestions:${finalKey}:`;
-                keys.forEach((k) => { if (k.startsWith(prefix)) localStorage.removeItem(k); });
-                setMascotMessage("Seen questions reset for this subject! 🔄");
-              } catch {}
-            }}
-          >
-            Reset seen (subject)
-          </button>
-          <button
-            style={{ marginLeft: 8 }}
-            onClick={() => {
-              try {
-                // Clear ALL seen questions for all subjects
-                const keys = Object.keys(localStorage);
-                keys.forEach((k) => { if (k.startsWith('seenQuestions:')) localStorage.removeItem(k); });
-                setMascotMessage("All seen questions cleared globally! 🌍");
-              } catch {}
-            }}
-          >
-            Reset all seen (global)
-          </button>
-        </div>
-
-        <button
-          className="ai-btn"
-          onClick={() => startLessonMode(lessonApiMode)}
-          style={{ marginTop: 12 }}
-        >
-          📘 Start Lesson
+        <button className="ai-btn" onClick={startLessonMode}>
+          📘 AI Lesson Mode
         </button>
 
         <button
@@ -1077,22 +925,6 @@ export default function QuizPage() {
   --------------------------------------------------------- */
   if (lessonMode) {
     const step = lessonSteps[lessonIndex] || "Loading lesson...";
-    // If we're preparing the lesson (waiting for questions), show a waiting screen
-    if (preparingLesson) {
-      return (
-        <div className="quiz-page">
-          <h2>Preparing your lesson…</h2>
-          <p>Please wait while we create questions and arrange the lesson.</p>
-          <div style={{ marginTop: 16 }}>
-             <Spinner />
-          </div>
-
-          <button className="back-btn" onClick={goHome} style={{ marginTop: 16 }}>
-            Cancel
-          </button>
-        </div>
-      );
-    }
 
     return (
       <div className="quiz-page">
@@ -1108,23 +940,12 @@ export default function QuizPage() {
           <button
             className="ai-btn"
             onClick={() => setLessonIndex((i) => i + 1)}
-            disabled={loadingQuestions}
           >
             Next →
-            {loadingQuestions && (
-              <span style={{ marginLeft: 8, fontSize: 12 }}>Loading questions...</span>
-            )}
           </button>
         ) : (
-          <button
-            className="ai-btn"
-            onClick={() => setLessonMode(false)}
-            disabled={loadingQuestions}
-          >
+          <button className="ai-btn" onClick={() => setLessonMode(false)}>
             Start Quiz →
-            {loadingQuestions && (
-              <span style={{ marginLeft: 8, fontSize: 12 }}>Loading questions...</span>
-            )}
           </button>
         )}
 
