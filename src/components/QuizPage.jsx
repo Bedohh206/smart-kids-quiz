@@ -209,6 +209,12 @@ export default function QuizPage() {
   const [tryCompleted, setTryCompleted] = useState(false);
   const [tryChoice, setTryChoice] = useState("");
   const [tryFeedback, setTryFeedback] = useState("");
+  // Conversational AI Tutor
+const [chatMode, setChatMode] = useState(false);
+const [chatInput, setChatInput] = useState("");
+const [chatMessages, setChatMessages] = useState([]);
+const [chatLoading, setChatLoading] = useState(false);
+const [chatError, setChatError] = useState("");
 
   const [mascotMessage, setMascotMessage] = useState(
     "Hi! I'm RoboTutor — ready to help!"
