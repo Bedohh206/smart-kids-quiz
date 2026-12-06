@@ -66,14 +66,72 @@ test("question endpoint validates and returns generated questions", async () => 
 });
 
 test("explanation endpoint falls back without requiring a configured key", async () => {
-  const result = await handleApiRequest("/api/explain", "POST", {
-    question: "Why?",
-    answer: "Because",
-  });
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (message) => warnings.push(message);
+  let result;
+  try {
+    result = await handleApiRequest("/api/explain", "POST", {
+      question: "Why?",
+      answer: "Because",
+    });
+  } finally {
+    console.warn = originalWarn;
+  }
   assert.equal(result.statusCode, 200);
   assert.equal(
     result.body.explanation,
     'The correct answer is "Because". This is an important fact to remember.'
+  );
+  assert.deepEqual(warnings, ["OPENAI_API_KEY is missing."]);
+});
+
+test("explanation fallback logs safe OpenAI HTTP metadata only", async () => {
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (message) => warnings.push(message);
+  let result;
+  try {
+    result = await handleApiRequest(
+      "/api/explain",
+      "POST",
+      { question: "PRIVATE_QUESTION", answer: "PRIVATE_ANSWER" },
+      {
+        env: { OPENAI_API_KEY: "PRIVATE_API_KEY" },
+        fetchImpl: async (url, options) => {
+          assert.equal(url, "https://api.openai.com/v1/chat/completions");
+          assert.equal(options.headers.Authorization, "Bearer PRIVATE_API_KEY");
+          return {
+            ok: false,
+            status: 401,
+            headers: new Headers({ "x-request-id": "req_test-123" }),
+            json: async () => ({
+              error: {
+                code: "invalid_api_key",
+                message: "PRIVATE_API_KEY PRIVATE_QUESTION PRIVATE_ANSWER",
+              },
+            }),
+          };
+        },
+      }
+    );
+  } finally {
+    console.warn = originalWarn;
+  }
+
+  assert.equal(result.statusCode, 200);
+  assert.equal(
+    result.body.explanation,
+    'The correct answer is "PRIVATE_ANSWER". This is an important fact to remember.'
+  );
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /\/api\/explain using fallback/);
+  assert.match(warnings[0], /status=401/);
+  assert.match(warnings[0], /providerErrorCode=invalid_api_key/);
+  assert.match(warnings[0], /requestId=req_test-123/);
+  assert.doesNotMatch(
+    warnings[0],
+    /PRIVATE_API_KEY|PRIVATE_QUESTION|PRIVATE_ANSWER|Bearer|message/
   );
 });
 

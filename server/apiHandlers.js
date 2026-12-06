@@ -8,6 +8,34 @@ class ApiError extends Error {
   }
 }
 
+class MissingOpenAIKeyError extends Error {}
+
+class OpenAIHttpError extends Error {
+  constructor(status, providerErrorCode, requestId) {
+    super("OpenAIHttpError");
+    this.status = status;
+    this.providerErrorCode = providerErrorCode;
+    this.requestId = requestId;
+  }
+}
+
+function safeProviderIdentifier(value) {
+  return typeof value === "string" &&
+    value.length <= 100 &&
+    /^[A-Za-z0-9_.-]+$/.test(value)
+    ? value
+    : undefined;
+}
+
+async function getProviderErrorCode(response) {
+  try {
+    const data = await response.json();
+    return safeProviderIdentifier(data?.error?.code);
+  } catch {
+    return undefined;
+  }
+}
+
 function getText(body, field, fallback) {
   const value = body[field] ?? fallback;
   if (typeof value !== "string" || !value.trim() || value.length > 2000) {
@@ -41,8 +69,11 @@ function staticSteps(topic) {
 }
 
 async function askOpenAI(messages, { env, fetchImpl }) {
-  if (!env.OPENAI_API_KEY) {
-    throw new Error("MissingApiKey");
+  if (
+    typeof env.OPENAI_API_KEY !== "string" ||
+    !env.OPENAI_API_KEY.trim()
+  ) {
+    throw new MissingOpenAIKeyError();
   }
   const response = await fetchImpl(OPENAI_URL, {
     method: "POST",
@@ -57,7 +88,17 @@ async function askOpenAI(messages, { env, fetchImpl }) {
     }),
   });
   if (!response.ok) {
-    throw new Error("OpenAIRequestFailed");
+    const status =
+      Number.isInteger(response.status) &&
+      response.status >= 100 &&
+      response.status <= 599
+        ? response.status
+        : undefined;
+    const requestId = safeProviderIdentifier(
+      response.headers?.get?.("x-request-id")
+    );
+    const providerErrorCode = await getProviderErrorCode(response);
+    throw new OpenAIHttpError(status, providerErrorCode, requestId);
   }
   const data = await response.json();
   const content = data.choices?.[0]?.message?.content;
@@ -68,7 +109,24 @@ async function askOpenAI(messages, { env, fetchImpl }) {
 }
 
 function logFallback(path, error) {
-  console.warn(`${path} using fallback (${error?.name || "Error"}).`);
+  if (error instanceof MissingOpenAIKeyError) {
+    console.warn("OPENAI_API_KEY is missing.");
+    return;
+  }
+  if (error instanceof OpenAIHttpError) {
+    const details = [
+      error.status === undefined ? undefined : `status=${error.status}`,
+      error.providerErrorCode
+        ? `providerErrorCode=${error.providerErrorCode}`
+        : undefined,
+      error.requestId ? `requestId=${error.requestId}` : undefined,
+    ].filter(Boolean);
+    console.warn(
+      `${path} using fallback (OpenAI HTTP error${details.length ? `; ${details.join("; ")}` : ""}).`
+    );
+    return;
+  }
+  console.warn(`${path} using fallback (OpenAI request failed).`);
 }
 
 async function lesson(body, dependencies) {
