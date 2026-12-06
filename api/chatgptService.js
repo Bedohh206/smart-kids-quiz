@@ -19,7 +19,7 @@ export async function runAI(prompt) {
 
     return completion.choices[0].message.content.trim();
   } catch (err) {
-    console.error("🔥 AI ERROR:", err);
+    console.error("[chatgptService] AI request failed:", err?.name || "Error");
     return null;
   }
 }

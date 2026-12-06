@@ -65,7 +65,7 @@ FORMAT RULES:
         }
       }
     } catch (err) {
-      console.error("[generate-question] OpenAI error:", err.message || err);
+      console.error("[generate-question] OpenAI request failed:", err?.name || "Error");
     }
 
     // Fallback questions
@@ -80,7 +80,7 @@ FORMAT RULES:
     });
 
   } catch (err) {
-    console.error("[generate-question] Error:", err);
+    console.error("[generate-question] Request failed:", err?.name || "Error");
     res.status(200).json({ questions: [] });
   }
 }

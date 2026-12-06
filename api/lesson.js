@@ -58,7 +58,7 @@ Example: Learn about planets. || See pictures of planets. || Try naming planets.
         console.warn("[lesson] OpenAI returned no content");
       }
     } catch (err) {
-      console.error("[lesson] OpenAI error:", err.message || err);
+      console.error("[lesson] OpenAI request failed:", err?.name || "Error");
     }
 
     if (!text) {
