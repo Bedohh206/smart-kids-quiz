@@ -20,9 +20,9 @@ export default async function handler(req, res) {
       usage: result?.usage
     });
   } catch (err) {
-    res.json({ 
-      success: false, 
-      error: err.message || String(err),
+    res.json({
+      success: false,
+      error: "AI request failed.",
       type: err.type,
       code: err.code,
       status: err.status

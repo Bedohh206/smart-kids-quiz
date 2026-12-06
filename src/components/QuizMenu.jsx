@@ -9,7 +9,7 @@ export default function QuizMenu({ continent, onSelectSubject, onBack, onPlaygro
   // ✅ Fetch a question from backend
   async function fetchAIQuestion(subject = "math") {
     try {
-      const res = await fetch("http://localhost:5000/api/generate-question", {
+      const res = await fetch("/api/generate-question", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ subject }),
@@ -28,7 +28,7 @@ export default function QuizMenu({ continent, onSelectSubject, onBack, onPlaygro
   // ✅ Ask ChatGPT to explain the answer
   async function explainAnswer(question, answer) {
     try {
-      const res = await fetch("http://localhost:5000/api/explain", {
+      const res = await fetch("/api/explain", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question, answer }),

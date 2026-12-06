@@ -35,10 +35,9 @@ export default async function handler(req, res) {
       stepCount: steps.length
     });
   } catch (err) {
-    res.json({ 
-      success: false, 
-      error: err.message,
-      stack: err.stack
+    res.json({
+      success: false,
+      error: "AI lesson request failed.",
     });
   }
 }

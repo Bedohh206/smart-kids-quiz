@@ -42,14 +42,14 @@ export default async function handler(req, res) {
         return;
       }
     } catch (err) {
-      console.error("[explain] OpenAI error:", err.message || err);
+      console.error("[explain] OpenAI request failed:", err?.name || "Error");
     }
 
     // Return fallback if AI fails
     res.json({ explanation: fallbackExplanation });
 
   } catch (err) {
-    console.error("[explain] Error:", err);
+    console.error("[explain] Request failed:", err?.name || "Error");
     res.status(200).json({ 
       explanation: `The correct answer is "${req.body?.answer || 'this answer'}". This is an important fact to remember.` 
     });

@@ -44,14 +44,14 @@ export default async function handler(req, res) {
         return;
       }
     } catch (err) {
-      console.error("[translate] OpenAI error:", err.message || err);
+      console.error("[translate] OpenAI request failed:", err?.name || "Error");
     }
 
     // Return original text if translation fails
     res.json({ translation: text });
 
   } catch (err) {
-    console.error("[translate] Error:", err);
+    console.error("[translate] Request failed:", err?.name || "Error");
     res.status(200).json({ translation: req.body?.text || '' });
   }
 }
