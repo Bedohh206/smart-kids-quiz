@@ -294,12 +294,56 @@ async function translate(body, dependencies) {
     return { statusCode: 200, body: { translation: text, translated: text } };
   }
 }
+async function chat(body, dependencies) {
+  const message = getText(body, "message", "");
+  const language = getText(body, "language", "English");
 
+  const history = Array.isArray(body.history)
+    ? body.history
+        .slice(-10)
+        .filter(item =>
+          item &&
+          ["user", "assistant"].includes(item.role) &&
+          typeof item.content === "string"
+        )
+        .map(item => ({
+          role: item.role,
+          content: item.content.slice(0, 2000)
+        }))
+    : [];
+
+  const reply = await askOpenAI(
+    [
+      {
+        role: "system",
+        content: `You are Smart Kids AI Tutor, a friendly educational assistant for children ages 5 to 14.
+        Explain concepts clearly using age-appropriate language.
+        Respond in ${language}.
+        Encourage learning and critical thinking.
+        Avoid inappropriate or dangerous content.
+        Never request personal information.
+        Encourage children to consult a trusted adult when appropriate.`
+      },
+      ...history,
+      {
+        role: "user",
+        content: message
+      }
+    ],
+    dependencies
+  );
+
+  return {
+    statusCode: 200,
+    body: { reply }
+  };
+}
 const endpointHandlers = {
   "/api/lesson": lesson,
   "/api/generate-question": generateQuestions,
   "/api/explain": explain,
   "/api/translate": translate,
+  "/api/chat": chat,
 };
 
 export async function handleApiRequest(
