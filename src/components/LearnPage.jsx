@@ -2,7 +2,7 @@ import React from "react";
 import { Link, useParams } from "react-router-dom";
 import AdSense from "./AdSense";
 import SeoMeta from "./SeoMeta";
-
+import AIChat from "./AIChat";
 const learnContent = {
   "math-for-kids": {
     title: "Math for Kids",
@@ -294,7 +294,7 @@ export default function LearnPage() {
           </section>
         ))}
       </article>
-
+      <AIChat />
       {adApprovedSlugs.has(slug) && <AdSense slot="9408631164" format="auto" />}
     </main>
   );
