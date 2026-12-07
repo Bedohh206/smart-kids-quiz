@@ -3,7 +3,8 @@ import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import WorldMap from "./components/WorldMap";
 import QuizPage from "./components/QuizPage";
 import LegalPage from "./components/LegalPage";
-
+import LearnHubPage from "./components/LearnHubPage";
+import LearnPage from "./components/LearnPage";
 function App() {
   return (
     <BrowserRouter>
@@ -12,6 +13,8 @@ function App() {
         <Route path="/quiz/:continent" element={<QuizPage />} />
         <Route path="/privacy-policy" element={<LegalPage type="privacy" />} />
         <Route path="/terms-of-service" element={<LegalPage type="terms" />} />
+        <Route path="/learn" element={<LearnHubPage />} />
+       <Route path="/learn/:slug" element={<LearnPage />} />
         <Route
           path="*"
           element={
