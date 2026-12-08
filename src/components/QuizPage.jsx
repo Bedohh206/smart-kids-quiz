@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Confetti from "react-confetti";
+import AIChat from "./AIChat";
 
 // Styles
 import "./QuizPage.css";
@@ -823,6 +824,15 @@ const [chatError, setChatError] = useState("");
     { code: "ko", label: "Korean" },
   ];
 
+  const renderAIChat = () => (
+    <AIChat
+      language={
+        languageOptions.find((option) => option.code === language)?.label ||
+        language
+      }
+    />
+  );
+
   /* ---------------------------------------------------------
      SCREEN 1.5 — PLAYGROUND MODE
   --------------------------------------------------------- */
@@ -887,6 +897,7 @@ const [chatError, setChatError] = useState("");
           <img src={mascotImg} alt="RoboTutor mascot" />
           <p>{mascotMessage}</p>
         </div>
+        {renderAIChat()}
       </div>
     );
   }
@@ -939,6 +950,7 @@ const [chatError, setChatError] = useState("");
         <button onClick={() => navigate(-1)} style={{ marginTop: "20px" }}>
           ← Back
         </button>
+        {renderAIChat()}
       </div>
     );
   }
@@ -1044,6 +1056,7 @@ const [chatError, setChatError] = useState("");
           <img src={mascotImg} alt="RoboTutor mascot" />
           <p>{mascotMessage}</p>
         </div>
+        {renderAIChat()}
       </div>
     );
   }
@@ -1154,6 +1167,7 @@ const [chatError, setChatError] = useState("");
           <img src={mascotImg} alt="RoboTutor mascot" />
           <p>{mascotMessage}</p>
         </div>
+        {renderAIChat()}
       </div>
     );
   }
@@ -1166,6 +1180,7 @@ const [chatError, setChatError] = useState("");
       <div className="quiz-page">
         <h2>No Questions Found 😅</h2>
         <button onClick={goHome}>Back Home</button>
+        {renderAIChat()}
       </div>
     );
   }
@@ -1208,6 +1223,7 @@ const [chatError, setChatError] = useState("");
           <img src={mascotImg} alt="RoboTutor mascot" />
           <p>{mascotMessage}</p>
         </div>
+        {renderAIChat()}
       </div>
     );
   }
@@ -1299,6 +1315,8 @@ const [chatError, setChatError] = useState("");
         <img src={mascotImg} alt="RoboTutor mascot" />
         <p>{mascotMessage}</p>
       </div>
+
+      {renderAIChat()}
 
       {/* New Interactive Feature Modals */}
       {showResources && (

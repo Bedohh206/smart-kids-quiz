@@ -28,6 +28,7 @@ import { motion } from "framer-motion";
 import MiniGamesLauncher from "./MiniGamesLauncher";
 import LeaderboardPanel, { loadLeaderboard, saveLeaderboard } from "./LeaderboardPanel";
 import VideoExplorer from "./VideoExplorer";
+import AIChat from "./AIChat";
 
 // Analytics
 import { trackContinentSelect, trackPageView, trackLeaderboardView, trackMiniGamePlay } from "../utils/analytics";
@@ -619,6 +620,7 @@ export default function WorldMap() {
               <li>🌍 Multi-language support</li>
               <li>⭐ Leaderboard (coming soon)</li>
             </ul>
+            <AIChat />
           </div>
         </section>
       </div>
