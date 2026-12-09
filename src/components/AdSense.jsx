@@ -4,13 +4,16 @@ const ADSENSE_CLIENT = 'ca-pub-5589341753091612';
 
 function loadAdsenseScriptOnce() {
   if (typeof document === 'undefined') return;
-  if (document.querySelector('script[data-adsense="true"]')) return;
+  if (
+    document.querySelector(
+      'script[src^="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]'
+    )
+  ) return;
 
   const script = document.createElement('script');
   script.async = true;
   script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
   script.crossOrigin = 'anonymous';
-  script.setAttribute('data-adsense', 'true');
   document.head.appendChild(script);
 }
 
@@ -71,6 +74,7 @@ const AdSense = ({
         data-ad-slot={slot}
         data-ad-format={format}
         data-full-width-responsive={responsive.toString()}
+        data-tag-for-age-treatment="1"
       ></ins>
     </div>
   );

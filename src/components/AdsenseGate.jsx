@@ -1,27 +1,27 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-// Pages where AdSense is permitted: must have real educational/informational content.
-// Quiz gameplay, mini-games, leaderboard, loading, and navigation-only pages are excluded.
+// Ads are permitted on the home and trust pages, not gameplay or lesson routes.
 const AD_ALLOWED_EXACT = new Set(["/", "/about", "/contact", "/privacy", "/terms"]);
-const AD_ALLOWED_PREFIX = [/^\/learn(\/|$)/];
 
 const ADSENSE_CLIENT = "ca-pub-5589341753091612";
 
 function isAdAllowed(pathname) {
-  if (AD_ALLOWED_EXACT.has(pathname)) return true;
-  return AD_ALLOWED_PREFIX.some((rx) => rx.test(pathname));
+  return AD_ALLOWED_EXACT.has(pathname);
 }
 
 function loadAdsenseOnce() {
   if (typeof document === "undefined") return;
-  if (document.querySelector('script[data-adsense="true"]')) return;
+  if (
+    document.querySelector(
+      'script[src^="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]'
+    )
+  ) return;
 
   const script = document.createElement("script");
   script.async = true;
   script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
   script.crossOrigin = "anonymous";
-  script.setAttribute("data-adsense", "true");
   document.head.appendChild(script);
 }
 

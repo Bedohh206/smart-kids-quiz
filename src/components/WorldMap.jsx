@@ -23,7 +23,7 @@ import computerIcon from "../assets/computer/computer.png";
 
 // React + Framer Motion
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import MiniGamesLauncher from "./MiniGamesLauncher";
 import LeaderboardPanel, { loadLeaderboard, saveLeaderboard } from "./LeaderboardPanel";
@@ -348,12 +348,12 @@ const subjectRouteLabels = {
 };
 
 export default function WorldMap() {
-  const navigate = useNavigate();
+  const location = useLocation();
+  const showMiniGames = location.pathname === "/play/mini-games";
   const [muted, setMuted] = useState(false);
   const musicRef = useRef(null);
   const leaderboardRef = useRef(null);
   const [leaderboard, setLeaderboard] = useState(() => loadLeaderboard("leaderboard:scramble"));
-  const [showMiniGames, setShowMiniGames] = useState(false);
   const [showVideos, setShowVideos] = useState(false);
   const [selectedContinent, setSelectedContinent] = useState(null);
   const learningContent = continentLearningModules.africa;
@@ -394,7 +394,11 @@ export default function WorldMap() {
 
   const goToQuiz = (id) => {
     playClick();
-    navigate(`/quiz/${id}`);
+    window.location.assign(`/quiz/${id}`);
+  };
+
+  const toggleMiniGamesPage = () => {
+    window.location.assign(showMiniGames ? "/" : "/play/mini-games");
   };
 
   const openVideos = (continentId) => {
@@ -415,8 +419,11 @@ export default function WorldMap() {
     setUnlocked(saved);
     
     // Track page view
-    trackPageView('/', 'Smart Kids Quiz - Home');
-  }, []);
+    trackPageView(
+      location.pathname,
+      showMiniGames ? "Smart Kids Quiz - Mini-Games" : "Smart Kids Quiz - Home"
+    );
+  }, [location.pathname, showMiniGames]);
 
   // Refresh leaderboard on load
   useEffect(() => {
@@ -530,7 +537,7 @@ export default function WorldMap() {
         </button>
         <div className="hero-actions">
           <button className="hero-link" onClick={scrollToLeaderboard}>🏆 Leaderboard</button>
-          <button className="hero-link" onClick={() => setShowMiniGames(true)}>🎮 Mini-Games</button>
+          <button className="hero-link" onClick={toggleMiniGamesPage}>🎮 Mini-Games</button>
         </div>
       </header>
 
@@ -604,7 +611,7 @@ export default function WorldMap() {
           <div className="subjects-box">
             <h2>🎮 Mini-Games</h2>
             <div className="mini-menu-buttons">
-              <button onClick={() => setShowMiniGames(!showMiniGames)}>
+              <button onClick={toggleMiniGamesPage}>
                 {showMiniGames ? "Close Mini-Games" : "Open Mini-Games"}
               </button>
             </div>
@@ -628,8 +635,8 @@ export default function WorldMap() {
       {/* Mobile floating mini-games shortcut */}
       <button
         className="mini-fab"
-        onClick={() => setShowMiniGames((v) => !v)}
-        aria-label="Open Mini-Games"
+        onClick={toggleMiniGamesPage}
+        aria-label={showMiniGames ? "Close Mini-Games" : "Open Mini-Games"}
       >
         🎮
       </button>
@@ -672,7 +679,7 @@ export default function WorldMap() {
                 <strong>Subject links:</strong>{' '}
                 {section.subjectLinks.map((subjectId, index) => (
                   <React.Fragment key={`${section.title}-${subjectId}`}>
-                    <Link to={`/quiz/${subjectId}`} style={{ color: '#667eea', textDecoration: 'none', fontWeight: 600 }}>
+                    <Link reloadDocument to={`/quiz/${subjectId}`} style={{ color: '#667eea', textDecoration: 'none', fontWeight: 600 }}>
                       {subjectRouteLabels[subjectId] || subjectId}
                     </Link>
                     {index < section.subjectLinks.length - 1 ? ', ' : ''}
@@ -683,10 +690,10 @@ export default function WorldMap() {
           ))}
 
           <p style={{ marginTop: '14px' }}>
-            <Link to="/quiz/africa" style={{ color: '#667eea', fontWeight: 700, textDecoration: 'none', marginRight: '14px' }}>
+            <Link reloadDocument to="/quiz/africa" style={{ color: '#667eea', fontWeight: 700, textDecoration: 'none', marginRight: '14px' }}>
               Take Africa Quiz
             </Link>
-            <Link to="/learn" style={{ color: '#667eea', fontWeight: 700, textDecoration: 'none' }}>
+            <Link reloadDocument to="/learn" style={{ color: '#667eea', fontWeight: 700, textDecoration: 'none' }}>
               Explore More Learning Guides
             </Link>
           </p>
@@ -722,8 +729,8 @@ export default function WorldMap() {
         </ul>
         <p style={{ color: '#555', lineHeight: '1.8', fontSize: '1.05em', marginBottom: '12px' }}>
           Every quiz is crafted to be simple, colorful, and engaging — perfect for young learners.
-          Kids learn while having fun, and parents get peace of mind knowing the content is safe,
-          educational, and ad-free during gameplay.
+          Kids learn while having fun. Ads may appear on the home page and other non-game pages,
+          while quiz gameplay, mini-games, and lessons are intended to remain ad-free.
         </p>
         <p style={{ color: '#555', lineHeight: '1.8', fontSize: '1.0em' }}>
           Questions or feedback? Reach us at{' '}
@@ -757,6 +764,7 @@ export default function WorldMap() {
             { emoji: '🌍', label: 'General Knowledge', desc: 'Everyday learning for kids', path: '/quiz/geography' },
           ].map((cat) => (
             <Link
+              reloadDocument
               key={cat.label}
               to={cat.path}
               style={{
@@ -793,18 +801,18 @@ export default function WorldMap() {
         </p>
         <p style={{ margin: '10px 0 5px', fontWeight: 600, opacity: 0.85, textTransform: 'uppercase', fontSize: '11px', letterSpacing: '0.07em' }}>Learning Categories</p>
         <p style={{ margin: '4px 0 10px', fontSize: '13px' }}>
-          <Link to="/quiz/math" style={{ color: '#FFF', marginRight: '14px' }}>Math Skills</Link>
-          <Link to="/quiz/english" style={{ color: '#FFF', marginRight: '14px' }}>Reading Skills</Link>
-          <Link to="/quiz/science" style={{ color: '#FFF', marginRight: '14px' }}>Animals &amp; Nature</Link>
-          <Link to="/quiz/geometry" style={{ color: '#FFF', marginRight: '14px' }}>Colors &amp; Shapes</Link>
-          <Link to="/quiz/geography" style={{ color: '#FFF' }}>General Knowledge</Link>
+          <Link reloadDocument to="/quiz/math" style={{ color: '#FFF', marginRight: '14px' }}>Math Skills</Link>
+          <Link reloadDocument to="/quiz/english" style={{ color: '#FFF', marginRight: '14px' }}>Reading Skills</Link>
+          <Link reloadDocument to="/quiz/science" style={{ color: '#FFF', marginRight: '14px' }}>Animals &amp; Nature</Link>
+          <Link reloadDocument to="/quiz/geometry" style={{ color: '#FFF', marginRight: '14px' }}>Colors &amp; Shapes</Link>
+          <Link reloadDocument to="/quiz/geography" style={{ color: '#FFF' }}>General Knowledge</Link>
         </p>
         <p style={{ margin: '4px 0', fontSize: '13px' }}>
           <Link to="/about" style={{ color: '#FFF', marginRight: '14px' }}>About</Link>
           <Link to="/contact" style={{ color: '#FFF', marginRight: '14px' }}>Contact</Link>
           <Link to="/privacy" style={{ color: '#FFF', marginRight: '14px' }}>Privacy Policy</Link>
           <Link to="/terms" style={{ color: '#FFF', marginRight: '14px' }}>Terms</Link>
-          <Link to="/learn" style={{ color: '#FFF' }}>Learning Guides</Link>
+          <Link reloadDocument to="/learn" style={{ color: '#FFF' }}>Learning Guides</Link>
         </p>
       </footer>
     </div>

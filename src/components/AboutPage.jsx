@@ -80,9 +80,9 @@ export default function AboutPage() {
         <h2>Explore Learning Guides</h2>
         <p>
           Visit our educational articles:{" "}
-          <Link to="/learn/math-for-kids">Math</Link>,{" "}
-          <Link to="/learn/english-for-kids">English</Link>, and{" "}
-          <Link to="/learn/science-for-kids">Science</Link>.
+          <Link reloadDocument to="/learn/math-for-kids">Math</Link>,{" "}
+          <Link reloadDocument to="/learn/english-for-kids">English</Link>, and{" "}
+          <Link reloadDocument to="/learn/science-for-kids">Science</Link>.
         </p>
       </section>
 

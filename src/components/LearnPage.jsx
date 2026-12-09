@@ -1,6 +1,5 @@
 import React from "react";
 import { Link, useParams } from "react-router-dom";
-import AdSense from "./AdSense";
 import SeoMeta from "./SeoMeta";
 import AIChat from "./AIChat";
 const learnContent = {
@@ -213,18 +212,6 @@ const learnContent = {
   }
 };
 
-const adApprovedSlugs = new Set([
-  "math-for-kids",
-  "english-for-kids",
-  "science-for-kids",
-  "algebra-for-kids",
-  "geometry-for-kids",
-  "coding-for-kids",
-  "health-for-kids",
-  "history-for-kids",
-  "geography-for-kids"
-]);
-
 const moduleUpdatedDates = {
   "math-for-kids": "March 2026",
   "english-for-kids": "March 2026",
@@ -295,7 +282,6 @@ export default function LearnPage() {
         ))}
       </article>
       <AIChat />
-      {adApprovedSlugs.has(slug) && <AdSense slot="9408631164" format="auto" />}
     </main>
   );
 }

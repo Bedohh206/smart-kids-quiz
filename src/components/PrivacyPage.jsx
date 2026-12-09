@@ -7,69 +7,71 @@ export default function PrivacyPage() {
     <main style={{ maxWidth: 900, margin: "30px auto", padding: "0 20px", lineHeight: 1.7 }}>
       <SeoMeta
         title="Privacy Policy | Smart Kids Quiz"
-        description="Read the Smart Kids Quiz privacy policy and how educational user data is handled."
+        description="Learn how Smart Kids Quiz handles children's privacy, educational data, and child-directed advertising."
         canonicalPath="/privacy"
       />
       <h1>Privacy Policy</h1>
       <p>
-        Smart Kids Quiz is committed to protecting user privacy. We collect only the data needed to
-        operate educational features, improve performance, and maintain security.
+        Smart Kids Quiz is an educational service for children and families, including children
+        ages 4–10. This policy explains the information used by the app and its service providers.
       </p>
 
       <section style={{ marginTop: 18 }}>
-        <h2>Information We Collect</h2>
+        <h2>Information the App Uses</h2>
         <ul>
-          <li>Basic usage events to improve learning features and performance</li>
-          <li>Technical diagnostics for reliability and error monitoring</li>
-          <li>Locally stored progress data on your device</li>
+          <li>Quiz progress and preferences may be stored locally on your device.</li>
+          <li>Hosting and service providers may process technical data needed to operate their services.</li>
         </ul>
         <p>
-          We do not require child user accounts to access core quiz and learning experiences.
+          Children do not need an account to use the core quiz and learning features. The app does
+          not ask children to provide their name, address, phone number, or other contact details.
         </p>
       </section>
 
       <section style={{ marginTop: 18 }}>
-        <h2>How We Use Data</h2>
+        <h2>Children’s Privacy and COPPA</h2>
         <p>
-          Data is used only for educational product operations such as lesson quality, feature
-          stability, and understanding which topics help learners most.
+          Because Smart Kids Quiz is directed to children, we design the service to avoid requesting
+          personal information from children. If a child uses the AI Tutor, the text they submit is
+          sent to the configured AI provider to generate a response. Children should not enter
+          personal or sensitive information. Parents or guardians can contact us with questions or
+          requests about a child’s information.
         </p>
       </section>
 
       <section style={{ marginTop: 18 }}>
-        <h2>Children and Family Privacy</h2>
+        <h2>Advertising and Non-Personalized Ads</h2>
         <p>
-          Our product is built for families and classrooms. We avoid collecting unnecessary personal
-          information and design features to be child-friendly and parent-aware.
+          Ads may appear on the home page and selected non-game pages. When we place an AdSense ad
+          unit directly, we mark the request for child-directed age treatment. Google says this
+          treatment disables personalized ads and remarketing for that request; contextual,
+          non-personalized ads may still appear. Site-wide Auto Ads treatment is managed separately
+          through Google Search Console and publisher settings.
         </p>
       </section>
 
       <section style={{ marginTop: 18 }}>
         <h2>Third-Party Services</h2>
         <p>
-          Some educational and infrastructure features may rely on third-party providers such as
-          hosting and AI services. We configure these services to support educational functionality,
-          safety, and reliability.
+          The app relies on hosting, AI, analytics, and advertising providers. Each provider may
+          process information under its own privacy terms. For Google’s practices, see the{" "}
+          <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.
         </p>
       </section>
 
       <section style={{ marginTop: 18 }}>
-        <h2>Your Choices</h2>
+        <h2>Parent and Guardian Choices</h2>
         <ul>
-          <li>Clear local app data through your browser or device settings</li>
-          <li>Contact us to ask questions about privacy practices</li>
-          <li>Review our Terms of Service for usage expectations</li>
+          <li>Clear locally stored app data through browser or device settings.</li>
+          <li>Contact us with privacy questions or requests at smartkidsquiz@mail.com.</li>
+          <li>Review our <Link to="/terms">Terms of Service</Link>.</li>
         </ul>
       </section>
 
       <section style={{ marginTop: 18 }}>
-        <h2>Contact</h2>
         <p>
-          We do not sell personal information. For support requests, contact us at
-          <a href="mailto:smartkidsquiz@mail.com"> smartkidsquiz@mail.com</a>.
-        </p>
-        <p>
-          By using this app, you agree to this privacy policy and our <Link to="/terms">Terms of Service</Link>.
+          Questions about this policy can be sent to{" "}
+          <a href="mailto:smartkidsquiz@mail.com">smartkidsquiz@mail.com</a>.
         </p>
       </section>
       <p><Link to="/">Back to Home</Link></p>
