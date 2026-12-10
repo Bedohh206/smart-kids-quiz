@@ -837,6 +837,32 @@ const [chatError, setChatError] = useState("");
     />
   );
 
+  const renderInteractiveFeatureModals = () => (
+    <>
+      {showResources && (
+        <ResourcesPanel
+          subject={(continent || "").toUpperCase()}
+          resources={educationalResources[finalKey] || []}
+          onClose={() => setShowResources(false)}
+        />
+      )}
+
+      {showDragDrop && (
+        <DragDropMatch
+          subject={finalKey}
+          onClose={() => setShowDragDrop(false)}
+        />
+      )}
+
+      {showSimulation && (
+        <SimulationLab
+          subject={finalKey}
+          onClose={() => setShowSimulation(false)}
+        />
+      )}
+    </>
+  );
+
   /* ---------------------------------------------------------
      SCREEN 1.5 — PLAYGROUND MODE
   --------------------------------------------------------- */
@@ -1061,6 +1087,7 @@ const [chatError, setChatError] = useState("");
           <p>{mascotMessage}</p>
         </div>
         {renderAIChat()}
+        {renderInteractiveFeatureModals()}
       </div>
     );
   }
@@ -1322,28 +1349,7 @@ const [chatError, setChatError] = useState("");
 
       {renderAIChat()}
 
-      {/* New Interactive Feature Modals */}
-      {showResources && (
-        <ResourcesPanel
-          subject={(continent || "").toUpperCase()}
-          resources={educationalResources[finalKey] || []}
-          onClose={() => setShowResources(false)}
-        />
-      )}
-
-      {showDragDrop && (
-        <DragDropMatch
-          subject={finalKey}
-          onClose={() => setShowDragDrop(false)}
-        />
-      )}
-
-      {showSimulation && (
-        <SimulationLab
-          subject={finalKey}
-          onClose={() => setShowSimulation(false)}
-        />
-      )}
+      {renderInteractiveFeatureModals()}
 
       {/* Footer with contact */}
       <footer style={{
