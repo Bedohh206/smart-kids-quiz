@@ -38,7 +38,7 @@ import "./WorldMap.css";
 
 const BASE = import.meta.env.BASE_URL;
 
-const backgroundMusic = `${BASE}sounds/background.mp3`;
+const backgroundMusic = `${BASE}assets/sounds/background.mp3`;
 const clickSound = `${BASE}sounds/click.wav`;
 
 const continentLearningModules = {

@@ -2,6 +2,10 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Confetti from "react-confetti";
 import AIChat from "./AIChat";
+import ResourcesPanel from "./ResourcesPanel";
+import DragDropMatch from "./DragDropMatch";
+import SimulationLab from "./SimulationLab";
+import { educationalResources } from "../data/educationalResources";
 
 // Styles
 import "./QuizPage.css";
