@@ -6,6 +6,7 @@ import { dirname, resolve } from "node:path";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import EducationalOverview from "./src/components/EducationalOverview.js";
+import SubjectDirectory from "./src/components/SubjectDirectory.js";
 import { educationalOverviews } from "./src/data/educationalOverviews.js";
 
 function staticOverviewPages() {
@@ -80,6 +81,12 @@ function staticOverviewPages() {
         mkdirSync(dirname(destination), { recursive: true });
         writeFileSync(destination, html);
       }
+
+      const directory = renderToStaticMarkup(React.createElement(SubjectDirectory));
+      writeFileSync(
+        resolve(outputDirectory, "index.html"),
+        shell.replace(root, `${root}<div id="static-home-directory">${directory}</div>`)
+      );
 
       const redirectsPath = publicDirectory && resolve(publicDirectory, "_redirects");
       const existingRedirects = redirectsPath && existsSync(redirectsPath)

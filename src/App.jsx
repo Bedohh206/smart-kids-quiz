@@ -14,6 +14,7 @@ import "./components/EducationalOverview.css";
 function App() {
   useEffect(() => {
     document.getElementById("static-educational-overview")?.remove();
+    document.getElementById("static-home-directory")?.remove();
   }, []);
 
   return (

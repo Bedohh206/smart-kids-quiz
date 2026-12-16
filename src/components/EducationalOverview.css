@@ -19,3 +19,15 @@
 .educational-overview li {
   margin-bottom: 8px;
 }
+
+.subject-directory-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px 20px;
+  padding-left: 20px;
+}
+
+.subject-directory a {
+  color: #304894;
+  font-weight: 600;
+}

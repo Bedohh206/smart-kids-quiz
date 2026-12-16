@@ -30,6 +30,7 @@ import LeaderboardPanel, { loadLeaderboard, saveLeaderboard } from "./Leaderboar
 import VideoExplorer from "./VideoExplorer";
 import AIChat from "./AIChat";
 import EducationalOverview from "./EducationalOverview";
+import SubjectDirectory from "./SubjectDirectory";
 
 // Analytics
 import { trackContinentSelect, trackPageView, trackLeaderboardView, trackMiniGamePlay } from "../utils/analytics";
@@ -633,7 +634,7 @@ export default function WorldMap() {
         </section>
       </div>
 
-      {showMiniGames && <EducationalOverview topic="mini-games" />}
+      {showMiniGames ? <EducationalOverview topic="mini-games" /> : <SubjectDirectory />}
 
       {/* Mobile floating mini-games shortcut */}
       <button
