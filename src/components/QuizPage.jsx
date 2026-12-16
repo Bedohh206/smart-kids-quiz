@@ -6,6 +6,7 @@ import ResourcesPanel from "./ResourcesPanel";
 import DragDropMatch from "./DragDropMatch";
 import SimulationLab from "./SimulationLab";
 import { educationalResources } from "../data/educationalResources";
+import useSubjectSEO from "../hooks/useSubjectSEO";
 
 // Styles
 import "./QuizPage.css";
@@ -160,6 +161,7 @@ export default function QuizPage() {
   };
 
   const finalKey = aliasMap[key] || key;
+  useSubjectSEO(finalKey);
 
   /* ---------------------------------------------------------
      MAP SUBJECT/CONTINENT → QUESTION SET
