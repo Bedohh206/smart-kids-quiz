@@ -7,6 +7,7 @@ import DragDropMatch from "./DragDropMatch";
 import SimulationLab from "./SimulationLab";
 import { educationalResources } from "../data/educationalResources";
 import useSubjectSEO from "../hooks/useSubjectSEO";
+import EducationalOverview from "./EducationalOverview";
 
 // Styles
 import "./QuizPage.css";
@@ -920,6 +921,8 @@ const [chatError, setChatError] = useState("");
             <span>Ages 10–12</span>
           </button>
         </div>
+
+        <EducationalOverview topic={finalKey} />
 
         <button className="back-btn" onClick={goHome}>
           Back

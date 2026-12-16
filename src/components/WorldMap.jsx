@@ -29,6 +29,7 @@ import MiniGamesLauncher from "./MiniGamesLauncher";
 import LeaderboardPanel, { loadLeaderboard, saveLeaderboard } from "./LeaderboardPanel";
 import VideoExplorer from "./VideoExplorer";
 import AIChat from "./AIChat";
+import EducationalOverview from "./EducationalOverview";
 
 // Analytics
 import { trackContinentSelect, trackPageView, trackLeaderboardView, trackMiniGamePlay } from "../utils/analytics";
@@ -631,6 +632,8 @@ export default function WorldMap() {
           </div>
         </section>
       </div>
+
+      {showMiniGames && <EducationalOverview topic="mini-games" />}
 
       {/* Mobile floating mini-games shortcut */}
       <button

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Link, Navigate } from "react-router-dom";
 import WorldMap from "./components/WorldMap";
 import QuizPage from "./components/QuizPage";
@@ -9,8 +9,13 @@ import ContactPage from "./components/ContactPage";
 import PrivacyPage from "./components/PrivacyPage";
 import TermsPage from "./components/TermsPage";
 import AdsenseGate from "./components/AdsenseGate";
+import "./components/EducationalOverview.css";
 
 function App() {
+  useEffect(() => {
+    document.getElementById("static-educational-overview")?.remove();
+  }, []);
+
   return (
     <BrowserRouter>
       <AdsenseGate />

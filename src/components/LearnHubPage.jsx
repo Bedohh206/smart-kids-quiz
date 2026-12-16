@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import SeoMeta from "./SeoMeta";
 import AIChat from "./AIChat";
+import EducationalOverview from "./EducationalOverview";
 
 export default function LearnHubPage() {
   const updatedLabel = "Updated: March 2026";
@@ -81,6 +82,8 @@ export default function LearnHubPage() {
           <Link to="/about">About</Link> · <Link to="/contact">Contact</Link> · <Link to="/privacy">Privacy Policy</Link> · <Link to="/terms">Terms of Service</Link>
         </p>
       </section>
+
+      <EducationalOverview topic="learn" />
 
       <AIChat />
 

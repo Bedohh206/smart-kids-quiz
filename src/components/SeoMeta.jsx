@@ -11,11 +11,13 @@ const seoAttributes = [
 ];
 
 const initialSeo = typeof document === "undefined" ? null : {
-  title: document.title,
+  title: document.querySelector("title")?.getAttribute("data-seo-default") ?? document.title,
   attributes: seoAttributes.map(([selector, attribute]) => ({
     selector,
     attribute,
-    value: document.head.querySelector(selector)?.getAttribute(attribute) ?? null,
+    value: document.head.querySelector(selector)?.getAttribute("data-seo-default")
+      ?? document.head.querySelector(selector)?.getAttribute(attribute)
+      ?? null,
   })),
 };
 
