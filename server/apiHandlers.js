@@ -173,7 +173,7 @@ async function lesson(body, dependencies) {
 
   if (mode === "interactive") {
     const avoid = Array.isArray(body.avoid)
-      ? body.avoid.filter((q) => typeof q === "string").map((q) => q.slice(0, 200)).slice(0, 16)
+      ? body.avoid.filter((q) => typeof q === "string").map((q) => q.slice(0, 200)).slice(0, 24)
       : [];
     return interactiveLesson(topic, age, language, avoid, dependencies);
   }

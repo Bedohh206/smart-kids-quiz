@@ -95,7 +95,7 @@ export default function LearningCompanion({ initialTopic = "math", chooseTopic =
       try {
         const data = await requestCompanionJson(
           "/api/lesson",
-          { topic: lessonTopic, age: lessonAge, language, mode: "interactive", avoid: stepsRef.current.map((item) => item.question).slice(-16) },
+          { topic: lessonTopic, age: lessonAge, language, mode: "interactive", avoid: stepsRef.current.map((item) => item.question).slice(-24) },
           controller
         );
         if (!isInteractiveLesson(data.steps)) return;
@@ -147,7 +147,7 @@ export default function LearningCompanion({ initialTopic = "math", chooseTopic =
       stepsRef.current = first;
       setSteps(first);
       setStep(0);
-      prefetchMore(2, topic, selectedAge);
+      prefetchMore(5, topic, selectedAge);
     } catch (err) {
       if (err.name === "TimeoutError") {
         setError("The AI lesson took too long to respond. Please try again.");
@@ -171,7 +171,7 @@ export default function LearningCompanion({ initialTopic = "math", chooseTopic =
     try {
       const data = await requestCompanionJson(
         "/api/lesson",
-        { topic, age: selectedAge, language, mode: "interactive", avoid: steps.map((item) => item.question) },
+        { topic, age: selectedAge, language, mode: "interactive", avoid: steps.map((item) => item.question).slice(-24) },
         controller
       );
       if (!isInteractiveLesson(data.steps)) throw new Error("Invalid lesson");
@@ -385,7 +385,7 @@ export default function LearningCompanion({ initialTopic = "math", chooseTopic =
               : <button type="button" disabled={listening || complete} onClick={finishLesson}>Finish lesson</button>}
           </div>
           {complete && <p role="status">Well done! You completed this lesson.</p>}
-          {complete && steps.length < 20 && <button type="button" disabled={loading} onClick={moreQuestions}>{loading ? "Preparing more questions..." : "More questions on this subject"}</button>}
+          {complete && steps.length < 40 && <button type="button" disabled={loading} onClick={moreQuestions}>{loading ? "Preparing more questions..." : "More questions on this subject"}</button>}
         </div>
       )}
       {quizText && quizAnswer && quizOptions && (
