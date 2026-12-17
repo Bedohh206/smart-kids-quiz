@@ -31,6 +31,9 @@ export default function LearningCompanion({ initialTopic = "math", chooseTopic =
   const [voiceError, setVoiceError] = useState("");
   const [voicePermission, setVoicePermission] = useState(false);
   const lessonRequest = useRef(null);
+  const prefetchRequest = useRef(null);
+  const stepRef = useRef(0);
+  const stepsRef = useRef([]);
   const hintRequest = useRef(null);
   const recognition = useRef(null);
   const completeRef = useRef(false);
@@ -49,6 +52,7 @@ export default function LearningCompanion({ initialTopic = "math", chooseTopic =
     }
     return () => {
       lessonRequest.current?.abort();
+      prefetchRequest.current?.abort();
       hintRequest.current?.abort();
       lessonRequest.current = null;
       hintRequest.current = null;
@@ -69,8 +73,47 @@ export default function LearningCompanion({ initialTopic = "math", chooseTopic =
     setHintLoading(false);
   }, [quizText, quizAnswer, quizOptions]);
 
+  useEffect(() => {
+    stepRef.current = step;
+    stepsRef.current = steps;
+  }, [step, steps]);
+
+  const shuffled = (list) => {
+    const copy = [...list];
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
+
+  // Quietly fetch extra batches and mix them randomly into the steps not yet reached.
+  async function prefetchMore(rounds, lessonTopic, lessonAge) {
+    const controller = new AbortController();
+    prefetchRequest.current = controller;
+    for (let round = 0; round < rounds; round += 1) {
+      try {
+        const data = await requestCompanionJson(
+          "/api/lesson",
+          { topic: lessonTopic, age: lessonAge, language, mode: "interactive", avoid: stepsRef.current.map((item) => item.question).slice(-16) },
+          controller
+        );
+        if (!isInteractiveLesson(data.steps)) return;
+        setSteps((previous) => {
+          const seen = Math.min(previous.length, stepRef.current + 1);
+          const merged = [...previous.slice(0, seen), ...shuffled([...previous.slice(seen), ...data.steps])];
+          stepsRef.current = merged;
+          return merged;
+        });
+      } catch {
+        return;
+      }
+    }
+  }
+
   function resetLesson(nextTopic = topic) {
     lessonRequest.current?.abort();
+    prefetchRequest.current?.abort();
     if (recognition.current) recognition.current.abort();
     setTopic(nextTopic);
     setSteps([]);
@@ -85,6 +128,7 @@ export default function LearningCompanion({ initialTopic = "math", chooseTopic =
   }
 
   async function startLesson() {
+    prefetchRequest.current?.abort();
     const controller = new AbortController();
     lessonRequest.current = controller;
     setLoading(true);
@@ -99,8 +143,11 @@ export default function LearningCompanion({ initialTopic = "math", chooseTopic =
         "/api/lesson", { topic, age: selectedAge, language, mode: "interactive" }, controller
       );
       if (!isInteractiveLesson(data.steps)) throw new Error("Invalid lesson");
-      setSteps(data.steps);
+      const first = shuffled(data.steps);
+      stepsRef.current = first;
+      setSteps(first);
       setStep(0);
+      prefetchMore(2, topic, selectedAge);
     } catch (err) {
       if (err.name === "TimeoutError") {
         setError("The AI lesson took too long to respond. Please try again.");
@@ -116,6 +163,7 @@ export default function LearningCompanion({ initialTopic = "math", chooseTopic =
   }
 
   async function moreQuestions() {
+    prefetchRequest.current?.abort();
     const controller = new AbortController();
     lessonRequest.current = controller;
     setLoading(true);
@@ -128,7 +176,7 @@ export default function LearningCompanion({ initialTopic = "math", chooseTopic =
       );
       if (!isInteractiveLesson(data.steps)) throw new Error("Invalid lesson");
       const nextStep = steps.length;
-      setSteps([...steps, ...data.steps]);
+      setSteps([...steps, ...shuffled(data.steps)]);
       setStep(nextStep);
       setComplete(false);
       completeRef.current = false;
