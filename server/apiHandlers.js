@@ -144,7 +144,7 @@ async function lesson(body, dependencies) {
       [
         {
           role: "system",
-          content: "You format lessons for kids exactly as instructed.",
+          content: "You create age-appropriate educational lessons for children. Avoid inappropriate or dangerous content, never request personal information, and suggest consulting a trusted adult when appropriate. Format lessons exactly as instructed.",
         },
         {
           role: "user",

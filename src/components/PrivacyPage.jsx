@@ -40,6 +40,23 @@ export default function PrivacyPage() {
       </section>
 
       <section style={{ marginTop: 18 }}>
+        <h2>Learning Companion and Voice Features</h2>
+        <p>
+          When you request a companion lesson, the selected subject, age range, and language
+          are sent to the configured AI provider. When you request a quiz hint, the current
+          question and its choices and answer are sent to that provider. AI responses can
+          contain mistakes. Do not share personal information in questions or answers.
+        </p>
+        <p>
+          The companion stores only lesson-completion counts by subject on this device. Use
+          its clear progress button to remove those counts. The companion does not store voice
+          recordings or transcripts as progress. Optional browser speech recognition may send
+          audio to the browser's speech service, which has its own privacy practices. Ask a
+          parent or guardian before using the microphone; voice input is not required.
+        </p>
+      </section>
+
+      <section style={{ marginTop: 18 }}>
         <h2>Advertising and Non-Personalized Ads</h2>
         <p>
           Ads may appear on the home page and selected non-game pages. When we place an AdSense ad

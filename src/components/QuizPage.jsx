@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Confetti from "react-confetti";
 import AIChat from "./AIChat";
+import LearningCompanion from "./LearningCompanion";
 import ResourcesPanel from "./ResourcesPanel";
 import DragDropMatch from "./DragDropMatch";
 import SimulationLab from "./SimulationLab";
@@ -831,13 +832,19 @@ const [chatError, setChatError] = useState("");
     { code: "ko", label: "Korean" },
   ];
 
-  const renderAIChat = () => (
-    <AIChat
-      language={
-        languageOptions.find((option) => option.code === language)?.label ||
-        language
-      }
-    />
+  const renderAIChat = (quizQuestion = null) => (
+    <>
+      <LearningCompanion
+        key={finalKey}
+        initialTopic={finalKey}
+        age={ageGroup}
+        language={languageOptions.find((option) => option.code === language)?.label || language}
+        quizQuestion={quizQuestion}
+      />
+      <AIChat
+        language={languageOptions.find((option) => option.code === language)?.label || language}
+      />
+    </>
   );
 
   const renderInteractiveFeatureModals = () => (
@@ -1352,7 +1359,7 @@ const [chatError, setChatError] = useState("");
         <p>{mascotMessage}</p>
       </div>
 
-      {renderAIChat()}
+      {renderAIChat(q)}
 
       {renderInteractiveFeatureModals()}
 

@@ -8,7 +8,7 @@
     "client": "vite",
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "build": "vite build",
-    "test": "node --test server/apiHandlers.test.js src/data/educationalOverviews.test.js",
+    "test": "node --test server/apiHandlers.test.js src/data/educationalOverviews.test.js src/components/learningCompanionUtils.test.js",
     "build:android": "vite build && npx cap sync android",
     "sync:android": "npx cap sync android",
     "open:android": "npx cap open android",

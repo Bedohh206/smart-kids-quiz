@@ -2,6 +2,7 @@ import React from "react";
 import { Link, useParams } from "react-router-dom";
 import SeoMeta from "./SeoMeta";
 import AIChat from "./AIChat";
+import LearningCompanion from "./LearningCompanion";
 const learnContent = {
   "math-for-kids": {
     title: "Math for Kids",
@@ -281,6 +282,7 @@ export default function LearnPage() {
           </section>
         ))}
       </article>
+      <LearningCompanion key={slug} initialTopic={slug.replace(/-for-kids$/, "")} />
       <AIChat />
     </main>
   );

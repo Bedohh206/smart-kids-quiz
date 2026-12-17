@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import SeoMeta from "./SeoMeta";
 import AIChat from "./AIChat";
+import LearningCompanion from "./LearningCompanion";
 import EducationalOverview from "./EducationalOverview";
 
 export default function LearnHubPage() {
@@ -85,6 +86,7 @@ export default function LearnHubPage() {
 
       <EducationalOverview topic="learn" />
 
+      <LearningCompanion chooseTopic />
       <AIChat />
 
       <p style={{ marginTop: 20 }}><Link to="/">Back to Home</Link></p>

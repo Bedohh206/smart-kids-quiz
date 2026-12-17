@@ -1,0 +1,31 @@
+.learning-companion {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 900px;
+  margin: 24px auto;
+  padding: 20px;
+  border: 1px solid #a7c7df;
+  border-radius: 16px;
+  background: #f1f8ff;
+  color: #1e293b;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.learning-companion button,
+.learning-companion select {
+  margin: 4px;
+  padding: 8px 12px;
+  font: inherit;
+}
+
+.learning-companion button { cursor: pointer; }
+.learning-companion button:disabled { cursor: not-allowed; }
+.companion-privacy { font-size: 0.9rem; }
+.companion-card {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #fff;
+}
+.companion-options { display: flex; flex-wrap: wrap; gap: 4px; }
