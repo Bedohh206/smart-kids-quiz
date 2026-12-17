@@ -49,6 +49,57 @@ test("lesson endpoint preserves its static fallback mode", async () => {
   assert.match(result.body.steps[0], /world cultures/);
 });
 
+test("interactive lessons request age- and subject-specific activities for every step", async () => {
+  const steps = Array.from({ length: 4 }, (_, index) => ({
+    text: `There are ${index + 1} apples.`,
+    question: "What fruit is shown?",
+    options: ["Apples", "Pears", "Bananas", "Oranges"],
+    answer: "Apples",
+    hint: "Look at the fruit named in this step.",
+  }));
+  let prompt;
+  const dependencies = createDependencies(JSON.stringify({ steps }));
+  const originalFetch = dependencies.fetchImpl;
+  dependencies.fetchImpl = (url, options) => {
+    prompt = JSON.parse(options.body).messages;
+    return originalFetch(url, options);
+  };
+  const result = await handleApiRequest(
+    "/api/lesson", "POST",
+    { topic: "math", age: "4-6", language: "English", mode: "interactive" },
+    dependencies
+  );
+  assert.equal(result.statusCode, 200);
+  assert.deepEqual(result.body.steps, steps);
+  assert.match(prompt[1].content, /math/);
+  assert.match(prompt[1].content, /ages 4-6/);
+  assert.match(prompt[1].content, /explicitly state or demonstrate the correct answer/);
+});
+
+test("interactive lessons reject invalid ages and malformed provider responses", async () => {
+  const invalidAge = await handleApiRequest(
+    "/api/lesson", "POST",
+    { topic: "math", age: "18", mode: "interactive" },
+    createDependencies("{}")
+  );
+  assert.equal(invalidAge.statusCode, 400);
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (message) => warnings.push(message);
+  try {
+    const invalidResponse = await handleApiRequest(
+      "/api/lesson", "POST",
+      { topic: "math", age: "7-9", mode: "interactive" },
+      createDependencies('{"steps":["one","two","three","four"]}')
+    );
+    assert.equal(invalidResponse.statusCode, 503);
+    assert.deepEqual(invalidResponse.body, { error: "Interactive lesson unavailable. Please try again." });
+    assert.match(warnings[0], /\/api\/lesson unavailable/);
+  } finally {
+    console.warn = originalWarn;
+  }
+});
+
 test("question endpoint validates and returns generated questions", async () => {
   const questions = Array.from({ length: 5 }, (_, index) => ({
     q: `Question ${index + 1}`,
@@ -176,6 +227,12 @@ test("Netlify Functions route all feature APIs and preserve fallbacks", async ()
   }
 
   const { handler: lessonHandler } = await import("../netlify/functions/lesson.mjs");
+  const interactive = await lessonHandler({
+    httpMethod: "POST",
+    body: JSON.stringify({ topic: "math", age: "4-6", mode: "interactive" }),
+  });
+  assert.equal(interactive.statusCode, 503);
+  assert.match(JSON.parse(interactive.body).error, /unavailable/i);
   const malformed = await lessonHandler({
     httpMethod: "POST",
     body: "{",
@@ -192,6 +249,17 @@ test("Netlify Functions route all feature APIs and preserve fallbacks", async ()
   const service = await serviceModule.handler({ httpMethod: "GET" });
   assert.equal(service.statusCode, 200);
   assert.equal(JSON.parse(service.body).status, "AI READY 🚀");
+});
+
+test("Vercel lesson adapter routes interactive lessons through the shared handler", async () => {
+  const { default: handler } = await import("../api/lesson.js");
+  const response = {
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; },
+  };
+  await handler({ method: "POST", body: { topic: "math", age: "4-6", mode: "interactive" } }, response);
+  assert.equal(response.statusCode, 503);
+  assert.match(response.body.error, /unavailable/i);
 });
 
 test("local Express adapter exposes the shared API", async (t) => {

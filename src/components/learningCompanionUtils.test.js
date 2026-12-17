@@ -1,22 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { educationalOverviews } from "../data/educationalOverviews.js";
-import { companionTopics, makePracticeQuestion, parseProgress, voiceChoice } from "./learningCompanionUtils.js";
+import { parseProgress, requestCompanionJson, voiceChoice } from "./learningCompanionUtils.js";
+import { isInteractiveLesson } from "../data/interactiveLesson.js";
 
-test("each quiz subject has practice questions that cycle through its concepts", () => {
-  assert.equal(companionTopics.length, 21);
-  for (const topic of companionTopics) {
-    const concepts = educationalOverviews[topic].concepts;
-    for (let index = 0; index < concepts.length; index += 1) {
-      const question = makePracticeQuestion(topic, index);
-      assert.equal(question.answer, concepts[index][0]);
-      assert.ok(question.prompt.includes(concepts[index][1]));
-      assert.ok(question.options.includes(question.answer));
-      assert.equal(question.options.length, 4);
-    }
-    assert.deepEqual(makePracticeQuestion(topic, concepts.length), makePracticeQuestion(topic, 0));
+test("interactive lessons require four complete steps with distinct choices and a valid answer", () => {
+  const step = {
+    text: "Two apples and one apple make three apples.",
+    question: "How many apples are there?",
+    options: ["One", "Two", "Three", "Four"],
+    answer: "Three",
+    hint: "Count the apples together.",
+  };
+  const steps = Array.from({ length: 4 }, () => ({ ...step }));
+  assert.equal(isInteractiveLesson(steps), true);
+  assert.equal(isInteractiveLesson(steps.slice(0, 3)), false);
+  for (const invalid of [
+    { ...step, text: "" },
+    { ...step, question: "" },
+    { ...step, hint: "" },
+    { ...step, options: ["One", "Two", "Two", "Four"] },
+    { ...step, options: ["One", "Two", " three ", "Three"] },
+    { ...step, answer: "Five" },
+  ]) {
+    assert.equal(isInteractiveLesson([invalid, ...steps.slice(1)]), false);
   }
-  assert.throws(() => makePracticeQuestion("unknown", 0));
 });
 
 test("progress accepts only nonnegative completion counts for known topics", () => {
@@ -32,6 +39,33 @@ test("voice answers accept a choice number or an exact term without guessing", (
   assert.equal(voiceChoice("two.", options), "Climate");
   assert.equal(voiceChoice(" 3 ", options), "Culture");
   assert.equal(voiceChoice("hABiTat", options), "Habitat");
+  assert.equal(voiceChoice("3", ["4", "3", "1", "2"]), "3");
+  assert.equal(voiceChoice("three", ["4", "3", "1", "2"]), "3");
   assert.equal(voiceChoice("my name is Sam", options), null);
   assert.equal(voiceChoice("five", options), null);
+});
+
+test("companion requests time out even while waiting for the response body", async () => {
+  const controller = new AbortController();
+  const fetchImpl = async (_url, { signal }) => ({
+    ok: true,
+    json: () => new Promise((_resolve, reject) => {
+      signal.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
+    }),
+  });
+  await assert.rejects(
+    requestCompanionJson("/api/lesson", {}, controller, 20, fetchImpl),
+    { name: "TimeoutError" }
+  );
+  assert.equal(controller.signal.aborted, true);
+});
+
+test("canceling a companion request is distinct from a timeout", async () => {
+  const controller = new AbortController();
+  const fetchImpl = (_url, { signal }) => new Promise((_resolve, reject) => {
+    signal.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
+  });
+  const request = requestCompanionJson("/api/lesson", {}, controller, 1000, fetchImpl);
+  controller.abort();
+  await assert.rejects(request, { name: "AbortError" });
 });

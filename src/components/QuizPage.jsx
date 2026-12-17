@@ -835,7 +835,7 @@ const [chatError, setChatError] = useState("");
   const renderAIChat = (quizQuestion = null) => (
     <>
       <LearningCompanion
-        key={finalKey}
+        key={`${finalKey}-${ageGroup}-${language}`}
         initialTopic={finalKey}
         age={ageGroup}
         language={languageOptions.find((option) => option.code === language)?.label || language}

@@ -5,15 +5,31 @@ export const companionTopics = Object.keys(educationalOverviews).filter(
 );
 export const companionProgressKey = "smartKidsCompanionProgress";
 
-export function makePracticeQuestion(topic, completed) {
-  const concepts = educationalOverviews[topic]?.concepts;
-  if (!concepts || concepts.length < 2) throw new Error("Practice topic unavailable");
-  const index = completed % concepts.length;
-  return {
-    prompt: `Which term matches this description? ${concepts[index][1]}`,
-    options: concepts.map(([term]) => term),
-    answer: concepts[index][0],
-  };
+export async function requestCompanionJson(url, body, controller, timeoutMs = 30000, fetchImpl = fetch) {
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+  try {
+    const response = await fetchImpl(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error("Request failed");
+    return await response.json();
+  } catch (error) {
+    if (timedOut) {
+      const timeoutError = new Error("Request timed out");
+      timeoutError.name = "TimeoutError";
+      throw timeoutError;
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export function parseProgress(raw) {
@@ -34,9 +50,11 @@ export function parseProgress(raw) {
 
 export function voiceChoice(transcript, options) {
   const text = transcript.trim().toLowerCase().replace(/[.!?]$/g, "");
+  const exact = options.find((option) => option.toLowerCase() === text);
+  if (exact) return exact;
   const numbers = ["one", "two", "three", "four"];
   const number = numbers.indexOf(text);
   const index = number >= 0 ? number : /^[1-4]$/.test(text) ? Number(text) - 1 : -1;
-  if (index >= 0) return options[index] || null;
-  return options.find((option) => option.toLowerCase() === text) || null;
+  if (index >= 0) return options.find((option) => option.trim() === String(index + 1)) || options[index] || null;
+  return null;
 }

@@ -1,8 +1,15 @@
 import OpenAI from "openai";
+import { handleApiRequest } from "../server/apiHandlers.js";
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method Not Allowed' });
+    return;
+  }
+
+  if (req.body?.mode === "interactive") {
+    const result = await handleApiRequest("/api/lesson", req.method, req.body);
+    res.status(result.statusCode).json(result.body);
     return;
   }
 

@@ -1,3 +1,5 @@
+import { isInteractiveLesson } from "../src/data/interactiveLesson.js";
+
 const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
 const MODEL = "gpt-4o-mini";
 
@@ -108,7 +110,7 @@ async function askOpenAI(messages, { env, fetchImpl }) {
   return content.trim();
 }
 
-function logFallback(path, error) {
+function logFallback(path, error, action = "using fallback") {
   if (error instanceof MissingOpenAIKeyError) {
     console.warn("OPENAI_API_KEY is missing.");
     return;
@@ -122,11 +124,45 @@ function logFallback(path, error) {
       error.requestId ? `requestId=${error.requestId}` : undefined,
     ].filter(Boolean);
     console.warn(
-      `${path} using fallback (OpenAI HTTP error${details.length ? `; ${details.join("; ")}` : ""}).`
+      `${path} ${action} (OpenAI HTTP error${details.length ? `; ${details.join("; ")}` : ""}).`
     );
     return;
   }
-  console.warn(`${path} using fallback (OpenAI request failed).`);
+  console.warn(`${path} ${action} (OpenAI request failed).`);
+}
+
+async function interactiveLesson(topic, age, language, dependencies) {
+  if (!["4-6", "7-9", "10-12"].includes(age)) {
+    throw new ApiError(400, "A valid age group is required.");
+  }
+  try {
+    const content = await askOpenAI(
+      [
+        {
+          role: "system",
+          content: "You create accurate, age-appropriate educational activities for children. Check facts carefully, use only facts you are confident about, and avoid common misconceptions. Avoid inappropriate or dangerous content, never request personal information, and suggest consulting a trusted adult when appropriate. Return valid JSON only.",
+        },
+        {
+          role: "user",
+          content: `Create a guided lesson about ${topic} for children ages ${age}, entirely in ${language}.
+Return ONLY a JSON object with a "steps" array of exactly four objects.
+Each step must contain "text", "question", "options", "answer", and "hint".
+Choose one specific subtopic within ${topic} and build on it across all four steps; do not switch to unrelated subjects or subtopics.
+Teach one small idea per step. Each step's text must explicitly state or demonstrate the correct answer to its own question. The child must not need facts or calculations missing from that step.
+Give exactly four distinct, short answer options; "answer" must exactly match one option. The hint should help without giving the answer.
+Use concrete examples and very simple words for ages 4-6; use age-appropriate detail and challenges for older children.
+Before responding, check that each question matches its step, each stated answer is correct, and every example belongs to ${topic}. Keep activities safe and encouraging.`,
+        },
+      ],
+      dependencies
+    );
+    const parsed = parseJsonContent(content);
+    if (!isInteractiveLesson(parsed?.steps)) throw new Error("InvalidInteractiveLessonResponse");
+    return { statusCode: 200, body: { steps: parsed.steps } };
+  } catch (error) {
+    logFallback("/api/lesson", error, "unavailable");
+    return { statusCode: 503, body: { error: "Interactive lesson unavailable. Please try again." } };
+  }
 }
 
 async function lesson(body, dependencies) {
@@ -134,6 +170,10 @@ async function lesson(body, dependencies) {
   const age = body.age ?? 8;
   const language = getText(body, "language", "English");
   const mode = body.mode ?? "auto";
+
+  if (mode === "interactive") {
+    return interactiveLesson(topic, age, language, dependencies);
+  }
 
   if (mode === "static") {
     return { statusCode: 200, body: { steps: staticSteps(topic) } };

@@ -43,7 +43,8 @@ export default function PrivacyPage() {
         <h2>Learning Companion and Voice Features</h2>
         <p>
           When you request a companion lesson, the selected subject, age range, and language
-          are sent to the configured AI provider. When you request a quiz hint, the current
+          are sent to the configured AI provider to create lesson steps and practice activities.
+          Practice choices are checked on your device. When you request a quiz hint, the current
           question and its choices and answer are sent to that provider. AI responses can
           contain mistakes. Do not share personal information in questions or answers.
         </p>
