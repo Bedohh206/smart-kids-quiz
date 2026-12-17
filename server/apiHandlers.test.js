@@ -74,6 +74,15 @@ test("interactive lessons request age- and subject-specific activities for every
   assert.match(prompt[1].content, /math/);
   assert.match(prompt[1].content, /ages 4-6/);
   assert.match(prompt[1].content, /explicitly state or demonstrate the correct answer/);
+  assert.doesNotMatch(prompt[1].content, /already practiced/);
+
+  await handleApiRequest(
+    "/api/lesson", "POST",
+    { topic: "math", age: "4-6", mode: "interactive", avoid: ["What is 2+2?", 5] },
+    dependencies
+  );
+  assert.match(prompt[1].content, /already practiced[^]*What is 2\+2\?/);
+  assert.doesNotMatch(prompt[1].content, /\b5\b\]/);
 });
 
 test("interactive lessons reject invalid ages and malformed provider responses", async () => {

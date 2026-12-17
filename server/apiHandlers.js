@@ -131,7 +131,7 @@ function logFallback(path, error, action = "using fallback") {
   console.warn(`${path} ${action} (OpenAI request failed).`);
 }
 
-async function interactiveLesson(topic, age, language, dependencies) {
+async function interactiveLesson(topic, age, language, avoid, dependencies) {
   if (!["4-6", "7-9", "10-12"].includes(age)) {
     throw new ApiError(400, "A valid age group is required.");
   }
@@ -151,7 +151,7 @@ Choose one specific subtopic within ${topic} and build on it across all four ste
 Teach one small idea per step. Each step's text must explicitly state or demonstrate the correct answer to its own question. The child must not need facts or calculations missing from that step.
 Give exactly four distinct, short answer options; "answer" must exactly match one option. The hint should help without giving the answer.
 Use concrete examples and very simple words for ages 4-6; use age-appropriate detail and challenges for older children.
-Before responding, check that each question matches its step, each stated answer is correct, and every example belongs to ${topic}. Keep activities safe and encouraging.`,
+${avoid.length ? `The child already practiced these questions, so write new ones on the same subject that do not repeat or closely reword them: ${JSON.stringify(avoid)}.\n` : ""}Before responding, check that each question matches its step, each stated answer is correct, and every example belongs to ${topic}. Keep activities safe and encouraging.`,
         },
       ],
       dependencies
@@ -172,7 +172,10 @@ async function lesson(body, dependencies) {
   const mode = body.mode ?? "auto";
 
   if (mode === "interactive") {
-    return interactiveLesson(topic, age, language, dependencies);
+    const avoid = Array.isArray(body.avoid)
+      ? body.avoid.filter((q) => typeof q === "string").map((q) => q.slice(0, 200)).slice(0, 16)
+      : [];
+    return interactiveLesson(topic, age, language, avoid, dependencies);
   }
 
   if (mode === "static") {

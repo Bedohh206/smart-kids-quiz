@@ -115,6 +115,37 @@ export default function LearningCompanion({ initialTopic = "math", chooseTopic =
     }
   }
 
+  async function moreQuestions() {
+    const controller = new AbortController();
+    lessonRequest.current = controller;
+    setLoading(true);
+    setError("");
+    try {
+      const data = await requestCompanionJson(
+        "/api/lesson",
+        { topic, age: selectedAge, language, mode: "interactive", avoid: steps.map((item) => item.question) },
+        controller
+      );
+      if (!isInteractiveLesson(data.steps)) throw new Error("Invalid lesson");
+      const nextStep = steps.length;
+      setSteps([...steps, ...data.steps]);
+      setStep(nextStep);
+      setComplete(false);
+      completeRef.current = false;
+    } catch (err) {
+      if (err.name === "TimeoutError") {
+        setError("More questions took too long. Please try again.");
+      } else if (err.name !== "AbortError") {
+        setError("More questions are unavailable right now. Please try again.");
+      }
+    } finally {
+      if (lessonRequest.current === controller) {
+        lessonRequest.current = null;
+        setLoading(false);
+      }
+    }
+  }
+
   function answerPractice(choice) {
     if (!steps[step] || answers[step] === "correct") return;
     setAnswers((previous) => {
@@ -306,6 +337,7 @@ export default function LearningCompanion({ initialTopic = "math", chooseTopic =
               : <button type="button" disabled={listening || complete} onClick={finishLesson}>Finish lesson</button>}
           </div>
           {complete && <p role="status">Well done! You completed this lesson.</p>}
+          {complete && steps.length < 20 && <button type="button" disabled={loading} onClick={moreQuestions}>{loading ? "Preparing more questions..." : "More questions on this subject"}</button>}
         </div>
       )}
       {quizText && quizAnswer && quizOptions && (
