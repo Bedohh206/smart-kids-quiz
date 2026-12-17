@@ -1,42 +1,86 @@
-# Build Android App Bundle (.aab) with proper Java setup
-Write-Host "Building Smart Kids Quiz .aab..." -ForegroundColor Cyan
+$ErrorActionPreference = 'Stop'
 
-# Set Java Home to Android Studio's JBR
-$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+$requiredVariables = @(
+    'KEYSTORE_PATH',
+    'KEYSTORE_PASSWORD',
+    'KEY_ALIAS',
+    'KEY_PASSWORD'
+)
+$missingVariables = @($requiredVariables | Where-Object {
+    [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($_))
+})
+if ($missingVariables.Count -gt 0) {
+    throw "Set these environment variables before building a release bundle: $($missingVariables -join ', ')."
+}
+
+$repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$keystorePath = [System.IO.Path]::GetFullPath($env:KEYSTORE_PATH)
+$repositoryPrefix = $repositoryRoot.TrimEnd('\') + '\'
+if ($keystorePath.StartsWith($repositoryPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Keep the release keystore outside the repository.'
+}
+if (-not (Test-Path -LiteralPath $keystorePath -PathType Leaf)) {
+    throw 'KEYSTORE_PATH must point to an existing keystore file.'
+}
+
+$androidStudioJbr = 'C:\Program Files\Android\Android Studio\jbr'
+if (Test-Path -LiteralPath (Join-Path $androidStudioJbr 'bin\java.exe')) {
+    $env:JAVA_HOME = $androidStudioJbr
+}
+if ([string]::IsNullOrWhiteSpace($env:JAVA_HOME) -or
+    -not (Test-Path -LiteralPath (Join-Path $env:JAVA_HOME 'bin\java.exe'))) {
+    throw 'Set JAVA_HOME to a valid JDK 21 installation (Android Studio JBR is recommended).'
+}
 $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
 
-Write-Host "✓ Java Home set to: $env:JAVA_HOME" -ForegroundColor Green
-
-# Optional: Set keystore passwords (replace with your actual passwords)
-# Uncomment and set these if you want to avoid manual entry:
-# $env:KEYSTORE_PASSWORD = "your_keystore_password"
-# $env:KEY_PASSWORD = "your_key_password"
-
-# Navigate to android directory
-$androidDir = Split-Path -Parent $PSScriptRoot
-if ($PSScriptRoot -match "android$") {
-    $androidDir = $PSScriptRoot
+$sdkCandidates = @()
+if (-not [string]::IsNullOrWhiteSpace($env:ANDROID_HOME)) {
+    $sdkCandidates += $env:ANDROID_HOME
 }
-Set-Location $androidDir
+if (-not [string]::IsNullOrWhiteSpace($env:ANDROID_SDK_ROOT)) {
+    $sdkCandidates += $env:ANDROID_SDK_ROOT
+}
+if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
+    $sdkCandidates += Join-Path $env:LOCALAPPDATA 'Android\Sdk'
+}
+$androidSdk = $sdkCandidates |
+    Where-Object { Test-Path -LiteralPath (Join-Path $_ 'platforms') -PathType Container } |
+    Select-Object -First 1
+if ([string]::IsNullOrWhiteSpace($androidSdk)) {
+    throw 'Set ANDROID_HOME or ANDROID_SDK_ROOT to a valid Android SDK directory.'
+}
+$env:ANDROID_HOME = $androidSdk
+$env:ANDROID_SDK_ROOT = $androidSdk
 
-Write-Host "`nStarting Gradle build..." -ForegroundColor Yellow
-Write-Host "This may take 2-5 minutes on first run...`n" -ForegroundColor Gray
+Push-Location $repositoryRoot
+try {
+    Write-Host 'Building and syncing the web app for Android...' -ForegroundColor Cyan
+    npm run build:android
+    if ($LASTEXITCODE -ne 0) {
+        throw 'The Android web build or Capacitor sync failed.'
+    }
 
-# Build the bundle
-& .\gradlew bundleRelease
-
-if ($LASTEXITCODE -eq 0) {
-    Write-Host "`n SUCCESS! BUILD COMPLETED" -ForegroundColor Green
-    Write-Host "`nYour .aab file is ready at:" -ForegroundColor Cyan
-    Write-Host "   app\build\outputs\bundle\release\app-release.aab`n" -ForegroundColor White
-    
-    $aabPath = "app\build\outputs\bundle\release\app-release.aab"
-    if (Test-Path $aabPath) {
-        $size = (Get-Item $aabPath).Length / 1MB
-        Write-Host "   Size: $([math]::Round($size, 2)) MB" -ForegroundColor Gray
+    Push-Location (Join-Path $repositoryRoot 'android')
+    try {
+        Write-Host 'Building the signed Android App Bundle...' -ForegroundColor Cyan
+        & .\gradlew.bat bundleRelease
+        if ($LASTEXITCODE -ne 0) {
+            throw 'Gradle failed to build the Android App Bundle.'
+        }
+    }
+    finally {
+        Pop-Location
     }
 }
-else {
-    Write-Host "`nBUILD FAILED" -ForegroundColor Red
-    Write-Host "Check the error messages above for details.`n" -ForegroundColor Yellow
+finally {
+    Pop-Location
 }
+
+$aabPath = Join-Path $repositoryRoot 'android\app\build\outputs\bundle\release\app-release.aab'
+if (-not (Test-Path -LiteralPath $aabPath -PathType Leaf)) {
+    throw 'Gradle completed without producing the expected Android App Bundle.'
+}
+
+$aab = Get-Item -LiteralPath $aabPath
+Write-Host "Release bundle ready: $($aab.FullName)" -ForegroundColor Green
+Write-Host "Size: $([math]::Round($aab.Length / 1MB, 2)) MB"

@@ -1,5 +1,37 @@
 apply plugin: 'com.android.application'
 
+def releaseSigningValues = [
+    storeFile: System.getenv('KEYSTORE_PATH'),
+    storePassword: System.getenv('KEYSTORE_PASSWORD'),
+    keyAlias: System.getenv('KEY_ALIAS'),
+    keyPassword: System.getenv('KEY_PASSWORD')
+]
+def hasAnyReleaseSigningValue = releaseSigningValues.values().any { value ->
+    value != null && !value.trim().isEmpty()
+}
+def releaseSigningConfigured = releaseSigningValues.values().every { value ->
+    value != null && !value.trim().isEmpty()
+}
+
+if (hasAnyReleaseSigningValue && !releaseSigningConfigured) {
+    throw new GradleException('Set KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD together to configure release signing.')
+}
+
+if (releaseSigningConfigured) {
+    def releaseKeystore = new File(releaseSigningValues.storeFile)
+    if (!releaseKeystore.isAbsolute()) {
+        throw new GradleException('KEYSTORE_PATH must be an absolute path outside the repository.')
+    }
+
+    def repositoryRoot = rootProject.projectDir.parentFile.canonicalFile.toPath()
+    if (releaseKeystore.canonicalFile.toPath().startsWith(repositoryRoot)) {
+        throw new GradleException('Keep the release keystore outside the repository.')
+    }
+    if (!releaseKeystore.isFile()) {
+        throw new GradleException('The file configured by KEYSTORE_PATH does not exist.')
+    }
+}
+
 android {
     namespace = "com.smartkidsquiz.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,7 +39,7 @@ android {
         applicationId "com.smartkidsquiz.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3
+        versionCode 6
         versionName "1.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -16,24 +48,33 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    buildTypes {
-        release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
     signingConfigs {
         release {
-            storeFile file('../../smart-kids-quiz.keystore')
-            storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'YOUR_PASSWORD'
-            keyAlias 'smartkidsquiz'
-            keyPassword System.getenv('KEY_PASSWORD') ?: 'YOUR_PASSWORD'
+            if (releaseSigningConfigured) {
+               storeFile file(releaseSigningValues.storeFile)
+               storePassword releaseSigningValues.storePassword
+               keyAlias releaseSigningValues.keyAlias
+               keyPassword releaseSigningValues.keyPassword
+            }
         }
     }
-    
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            if (releaseSigningConfigured) {
+               signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name in ['preReleaseBuild', 'bundleRelease', 'assembleRelease']) {
+        task.doFirst {
+            if (!releaseSigningConfigured) {
+               throw new GradleException('Release signing is not configured. Use android/build-aab.ps1 with a secure upload key.')
+            }
         }
     }
 }
